@@ -517,6 +517,7 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
       <button class="btn ghost" id="exBtn" type="button">اطلب إذن</button>
     </div>
     <p class="sub center" id="exState" hidden></p>
+    <button class="lytip" id="chTip" type="button" hidden></button>
     <button class="lytip" id="lyTip" type="button" hidden></button>
     <div class="qa" id="rqBtns"><button class="ib i-clock" id="exLink" type="button">إذن</button><button class="ib i-leave" id="lvOpen" type="button">إجازة</button><button class="ib i-cash" id="arOpen" type="button">سلفة</button><button class="ib i-box" id="nqOpen" type="button" hidden>نواقص</button></div>
     <div id="lvForm" hidden style="display:grid;gap:10px">
@@ -655,6 +656,26 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
     <p class="sub" style="margin:0">دوس على اسم أي موظف عشان تشوف تفاصيله يوم بيوم · <button class="link" id="stfRef" type="button">تحديث</button></p>
     <button class="btn ghost ib i-down" id="stfCsv" type="button">تحميل تفاصيل كل الموظفين (Excel)</button>
     <div class="lst" id="stfList"></div>
+  </div>
+
+  <div class="card" id="chCard" data-pg="tgt" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>تحدي الأسبوع</h2><span class="chip ok" id="chPrize"></span></div>
+    <p class="sub" id="chDates" style="margin:0"></p>
+    <div id="chInv" class="req" hidden></div>
+    <div id="chMine"></div>
+    <h3 class="ah">ترتيب التحدي</h3>
+    <div id="chBoard" class="lst"></div>
+    <p class="sub" id="chNote" style="margin:0"></p>
+  </div>
+
+  <div class="card" id="chSet" data-pg="tgt" hidden>
+    <h2 id="chSetT">تحدي جديد</h2>
+    <div class="two"><label>أول يوم<input id="chS" type="date"></label><label>آخر يوم<input id="chE" type="date"></label></div>
+    <div class="two"><label>التارجت (جنيه)<input id="chT" type="number" inputmode="numeric" min="1" placeholder="130000"></label><label>الجايزة (جنيه)<input id="chP" type="number" inputmode="numeric" min="0" placeholder="1000"></label></div>
+    <div><span class="sub">مين يدخل التحدي؟ هتوصلهم دعوة يقبلوها</span><div id="chWho" class="chips" style="justify-content:flex-start;margin-top:6px"></div></div>
+    <button class="btn" id="chGo" type="button">ابعت التحدي</button>
+    <button class="btn ghost" id="chEnd" type="button" hidden>إلغاء التحدي</button>
+    <p class="sub" style="margin:0">المبيعات بتتحسب من اليومية يوم بيوم في المدة دي. الجايزة من المحل ومش بتدخل في المرتب.</p>
   </div>
 
   <div class="card" id="bCard" data-pg="tgt" hidden>
@@ -963,7 +984,7 @@ $("exLink").onclick=function(){EXO=!EXO;if(EXO){$("lvForm").hidden=true;$("arFor
 function navUpd(){var W=document.querySelector(".wrap"),N=$("nav");
   if(!ST||ST.sup||ST.soc){W.removeAttribute("data-tab");N.hidden=true;$("subnav").hidden=true;if(!ST)ADMTAB="admin";if(!ST){TAB="home";EXO=false;LOCR=null;SB=null;SBOPEN={};$("stfList").innerHTML="";$("stfCard").hidden=true;["lnkBox","sLnkBox"].forEach(function(i){$(i).hidden=true;$(i).innerHTML=""})}return}
   var own=!!(ST.admin&&ST.admin.isOwner);$("stfCard").hidden=!own;
-  var has={soc:!!ST.sx,staff:own,home:true,tgt:!$("tgCard").hidden||!$("lyCard").hidden||!$("rkCard").hidden||!$("bCard").hidden,month:true,money:!$("moneyCard").hidden,daily:!!ST.admin,set:!!ST.admin,admin:!$("adCard").hidden};
+  var has={soc:!!ST.sx,staff:own,home:true,tgt:!$("chCard").hidden||!$("chSet").hidden||!$("tgCard").hidden||!$("lyCard").hidden||!$("rkCard").hidden||!$("bCard").hidden,month:true,money:!$("moneyCard").hidden,daily:!!ST.admin,set:!!ST.admin,admin:!$("adCard").hidden};
   if(!has[TAB])TAB="home";N.hidden=false;W.setAttribute("data-tab",TAB);
   var AD=TAB==="admin"||TAB==="daily"||TAB==="staff"||TAB==="set",SN=$("subnav");SN.hidden=!(AD&&ST.admin);if(AD)ADMTAB=TAB;
   Array.prototype.forEach.call(SN.querySelectorAll("button"),function(b){var k=b.getAttribute("data-s");b.hidden=!has[k];b.setAttribute("aria-pressed",String(k===TAB))});
@@ -988,7 +1009,7 @@ function admTidy(){var A=ST&&!ST.sup&&ST.admin,nb=$("navBadge");if(!A){nb.hidden
 function myLink(box){call("getMyLink",[ME.name,ME.pin],function(u){box.innerHTML="";box.hidden=false;box.appendChild(mk("div","","ده لينكك الشخصي. افتحه، وبعدين ضيفه للشاشة الرئيسية وادخل منه كل مرة، هتلاقي نفسك داخل على طول."));var a=mk("a","btn","افتح لينكي الشخصي");a.href=u;a.target="_top";a.style.cssText="display:block;text-decoration:none;text-align:center";box.appendChild(a);box.appendChild(mk("small","sub","اللينك ده بتاعك لوحدك، ماتبعتوش لحد. ولو غيّرت رقمك السري لازم تعمل لينك جديد."))})}
 $("lnkBtn").onclick=function(){myLink($("lnkBox"))};$("sLnkBtn").onclick=function(){myLink($("sLnkBox"))};
 var _render=render;render=function(){_render();$("boot").hidden=!!ST||!$("login").hidden||(READY&&!BUSY);$("stale").hidden=!(STALE&&ST);
-  if(ST&&!ST.sup&&ME&&!STALE&&SNAP!==ST){SNAP=ST;try{localStorage.setItem("sh_st",JSON.stringify({who:ME.name,st:ST}))}catch(e){}}lvRender();arRender();nqRender();lyRender();advRender();dyRender();admTidy();stfRender();navUpd();if(ST&&!ST.sup&&ME&&!STALE&&AUTOK!==ST.name+ST.date){AUTOK=ST.name+ST.date;setTimeout(autoIn,300)}};
+  if(ST&&!ST.sup&&ME&&!STALE&&SNAP!==ST){SNAP=ST;try{localStorage.setItem("sh_st",JSON.stringify({who:ME.name,st:ST}))}catch(e){}}lvRender();arRender();nqRender();chRender();lyRender();advRender();dyRender();admTidy();stfRender();navUpd();if(ST&&!ST.sup&&ME&&!STALE&&AUTOK!==ST.name+ST.date){AUTOK=ST.name+ST.date;setTimeout(autoIn,300)}};
 var AUTOK=null;
 // الصور: لو للموظف صورة بتظهر مكان أول حرف من اسمه
 var PHOTOS={};
@@ -1041,6 +1062,49 @@ function lvRender(){if(!ST||ST.sup){$("lvList").innerHTML="";$("adLv").innerHTML
     else{var ac=mk("div","acts");[[true,"موافق","btn"],[false,"مرفوض","btn ghost"]].forEach(function(o){var b=mk("button",o[2],o[1]);b.type="button";b.disabled=BUSY;b.onclick=function(){call("adminLeave",[ME.name,ME.pin,x.row,o[0]],function(st){setST(st);show(x.name+": "+o[1]+" ✓",true)})};ac.appendChild(b)});d.appendChild(ac)}
     B.appendChild(d)})}
 $("lvOpen").onclick=function(){$("lvForm").hidden=!$("lvForm").hidden;if(!$("lvForm").hidden){$("arForm").hidden=true;$("nqForm").hidden=true}render()};
+// تحدي الأسبوع: صاحب المحل بيحدد المدة والتارجت والجايزة ومين يدخل، والبياع بيقبل الدعوة
+var CHW=[],CHK=null;
+function chAdd(s,k){var d=new Date(s+"T12:00:00");d.setDate(d.getDate()+k);var p=function(x){return(x<10?"0":"")+x};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function chRender(){var C=ST&&!ST.sup?ST.chal:null,c=$("chCard"),S=$("chSet"),T=$("chTip"),SL=ST&&!ST.sup?ST.chSellers:null,n0=egpG;
+  T.hidden=true;c.hidden=!C||!!VIEW;S.hidden=!SL||!!VIEW;
+  if(C){var me=C.me,live=C.state!=="done",pc=function(x){return Math.round(x/C.target*100)};
+    $("chPrize").textContent="جايزة "+n0(C.prize);
+    $("chDates").textContent="من "+dm(C.start)+" لحد "+dm(C.end)+" · "+(C.state==="soon"?"لسه مابدأش":C.state==="on"?(C.daysLeft===1?"النهارده آخر يوم":"باقي "+C.daysLeft+" أيام"):"خلص")+" · التارجت "+n0(C.target);
+    var I=$("chInv");I.innerHTML="";I.hidden=!(me&&!me.accepted&&live);
+    if(!I.hidden){I.appendChild(mk("b","","عندك دعوة للتحدي"));I.appendChild(mk("span","","بيع "+n0(C.target)+" من "+dm(C.start)+" لحد "+dm(C.end)+"، وخد جايزة "+n0(C.prize)+" من المحل."));
+      var ac=mk("div","two");[[true,"أقبل التحدي","btn"],[false,"مش داخل","btn ghost"]].forEach(function(o){var b=mk("button",o[2],o[1]);b.type="button";b.disabled=BUSY;b.onclick=function(){if(!o[0]&&!confirm("متأكد إنك مش عاوز تدخل التحدي؟"))return;call("chAnswer",[ME.name,ME.pin,o[0]],function(st){setST(st);show(o[0]?"✓ دخلت التحدي، يلا بينا":"✓ اتسجل إنك مش داخل",true)})};ac.appendChild(b)});I.appendChild(ac)}
+    var Mi=$("chMine");Mi.innerHTML="";
+    if(me&&me.accepted){var p=pc(me.sales),h=mk("div","sub center");h.appendChild(mk("b","",p+"%"));h.appendChild(mk("span",""," · بعت "+n0(me.sales)+" من "+n0(C.target)));
+      var bar=mk("div","pbar"),f=mk("i");f.style.width=Math.min(100,p)+"%";bar.appendChild(f);Mi.appendChild(bar);Mi.appendChild(h);
+      var row=function(l,v,cls,sub,tot){var r=mk("div","mrow"+(tot?" total":"")),a=mk("span","",l);if(sub)a.appendChild(mk("small",""," "+sub));r.appendChild(a);var b=mk("b",cls||"",v);r.appendChild(b);Mi.appendChild(r)};
+      if(me.remaining>0){row("الباقي",n0(me.remaining),"neg");row("التارجت اليومي الثابت",n0(C.flatDaily),"",n0(C.target)+" ÷ "+C.days);
+        if(C.state==="on"){row("المطلوب منك كل يوم",n0(me.needDaily),"","باقي "+C.daysLeft+(C.daysLeft===1?" يوم":" أيام"),true);
+          row("النهارده عملت",n0(me.todaySales),"pos",me.todayLeft>0?"فاضلك "+n0(me.todayLeft)+" تقفل يومك":"قفلت يومك ✓")}
+        else if(C.state==="soon")row("المطلوب منك كل يوم",n0(me.needDaily),"","",true)}
+      else row(live?"وصلت للتارجت! الجايزة بتاعتك":"مبروك، كسبت الجايزة",n0(C.prize),"pos","",true)}
+    var B=$("chBoard");B.innerHTML="";
+    C.board.forEach(function(x,i){var r=mk("div");r.style.cssText="display:grid;gap:4px";var h=mk("div","mrow");h.style.border="0";h.style.padding="0";
+      var a=mk("span","",(x.won?"🏆 ":(i+1)+". ")+x.name+(x.me?" (إنت)":""));if(x.me)a.style.fontWeight="800";if(!x.ok)a.appendChild(mk("small",""," لسه ماقبلش"));
+      var b=mk("b",x.won?"pos":"",n0(x.sales));b.appendChild(mk("small",""," "+pc(x.sales)+"%"));h.appendChild(a);h.appendChild(b);r.appendChild(h);
+      var bar=mk("div","pbar");bar.style.height="8px";var f=mk("i");f.style.width=Math.min(100,pc(x.sales))+"%";if(!x.me)f.style.opacity=".5";bar.appendChild(f);r.appendChild(bar);B.appendChild(r)});
+    var W=C.board.filter(function(x){return x.won}).map(function(x){return x.name});
+    $("chNote").textContent=(W.length?"وصلوا للتارجت: "+W.join("، ")+". ":"")+(C.no&&C.no.length?"مش داخلين: "+C.no.join("، ")+". ":"")+"الأرقام من اليومية، وبتتحدث لما اليومية تتكتب.";
+    if(me&&live){T.hidden=false;T.innerHTML="";var s=mk("span");T.appendChild(mk("span","e",me.accepted?"🏁":"🎯"));
+      if(!me.accepted){s.appendChild(document.createTextNode("عندك دعوة لتحدي: بيع "));s.appendChild(mk("b","",n0(C.target)));s.appendChild(document.createTextNode(" وخد "+n0(C.prize)+". دوس هنا"))}
+      else if(me.remaining<=0){s.appendChild(document.createTextNode("وصلت لتارجت التحدي! الجايزة "));s.appendChild(mk("b","",n0(C.prize)))}
+      else{s.appendChild(document.createTextNode("تحدي الأسبوع: فاضلك "));s.appendChild(mk("b","",n0(me.remaining)));if(C.state==="on")s.appendChild(document.createTextNode(me.todayLeft>0?" · النهارده محتاج "+n0(me.todayLeft):" · قفلت يومك ✓"))}
+      T.appendChild(s);T.onclick=function(){goTab("tgt")}}
+    else if(me&&me.accepted&&C.board.some(function(x){return x.me&&x.won})){T.hidden=false;T.innerHTML="";T.appendChild(mk("span","e","🏆"));T.appendChild(mk("span","","مبروك، كسبت جايزة التحدي "+n0(C.prize)));T.onclick=function(){goTab("tgt")}}}
+  if(!S.hidden){var ed=C&&C.state!=="done",key=JSON.stringify([ed?[C.start,C.end,C.target,C.prize,C.who]:null,SL]);
+    if(key!==CHK){CHK=key;if(ed){$("chS").value=C.start;$("chE").value=C.end;$("chT").value=C.target;$("chP").value=C.prize;CHW=C.who.slice()}
+      else{$("chS").value=ST.date;$("chE").value=chAdd(ST.date,6);$("chT").value="";$("chP").value="";CHW=SL.slice()}}
+    $("chSetT").textContent=ed?"عدّل التحدي":"تحدي جديد";$("chGo").textContent=ed?"احفظ التعديل":"ابعت التحدي";$("chGo").disabled=BUSY;$("chEnd").hidden=!C;$("chEnd").disabled=BUSY;$("chEnd").textContent=ed?"إلغاء التحدي":"شيل التحدي اللي خلص";
+    var W2=$("chWho");W2.innerHTML="";SL.forEach(function(n){var b=mk("button","chip",n);b.type="button";b.setAttribute("aria-pressed",String(CHW.indexOf(n)>=0));b.onclick=function(){var i=CHW.indexOf(n);if(i>=0)CHW.splice(i,1);else CHW.push(n);render()};W2.appendChild(b)})}
+}
+$("chGo").onclick=function(){var s=$("chS").value,e=$("chE").value,t=Number($("chT").value),p=Number($("chP").value||0);
+  if(!s||!e)return show("اختار أول يوم وآخر يوم",false);if(e<s)return show("آخر يوم لازم يبقى بعد أول يوم",false);if(!(t>0))return show("اكتب التارجت",false);if(!CHW.length)return show("اختار واحد على الأقل يدخل التحدي",false);
+  var w=CHW.slice();call("adminSetChal",[ME.name,ME.pin,s,e,t,p,w],function(st){CHK=null;setST(st);show("✓ اتبعت التحدي لـ "+w.join("، "),true)})};
+$("chEnd").onclick=function(){if(!confirm("هتشيل التحدي ومحدش هيشوفه تاني؟"))return;call("adminEndChal",[ME.name,ME.pin],function(st){CHK=null;setST(st);show("✓ التحدي اتشال",true)})};
 function lyRender(){var c=$("lyCard"),T=$("lyTip"),L=ST&&!ST.sup?ST.ly:null;
   if(!L){c.hidden=true;T.hidden=true;return}
   var n0=function(x){return Math.round(x||0).toLocaleString("en-US")+" ج"},pc=function(a,b){return b>0?Math.round((a/b-1)*100):null},lm=mlabel(L.lyMonth),mm=MN[+L.month.slice(5)-1];
