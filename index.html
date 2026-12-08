@@ -586,10 +586,10 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
       <div id="gOt" class="lst" hidden><h3 class="ah">أوفر تايم مستني موافقتك</h3><div class="lst" id="adOt"></div></div>
     </div>
     <details class="acc" id="accRota" hidden><summary><span class="ib i-users">توزيع الشيفتات</span></summary><div class="in" style="display:grid;gap:10px">
-      <label>اليوم<select id="rtDay"></select></label>
+      <div class="seg" id="rtWk" style="grid-template-columns:1fr 1fr;font-size:.85rem"></div>
       <p class="sub" id="rtNote" style="margin:0"></p>
       <div id="rtList"></div>
-      <button class="btn" id="rtSave" type="button">احفظ شيفتات اليوم ده</button>
+      <div class="two"><button class="btn ghost" id="rtCopy" type="button">انسخ الأسبوع اللي فات</button><button class="btn" id="rtSave" type="button">احفظ الأسبوع</button></div>
     </div></details>
     <h3 class="ah">النهارده</h3>
     <div class="glance" id="adGlance"></div>
@@ -1833,26 +1833,43 @@ function ownRender(){var A=ST&&!ST.sup&&!ST.soc&&ST.admin;$("accRota").hidden=!(
     d.appendChild(mk("small","sub","حضر "+clock12(x.in)+" ومشي "+clock12(x.out)+(s?" · شيفته "+s.name:"")));
     acts(d,[["وافق على الأوفر","btn",function(){call("adminDecide",[ME.name,ME.pin,x.row,x.date,x.name,"ot",true],function(st){setST(st);show("اتحسب أوفر "+x.name+" ✓",true)})}],["مايتحسبش","btn ghost",function(){call("adminDecide",[ME.name,ME.pin,x.row,x.date,x.name,"ot",false],function(st){setST(st);show("أوفر "+x.name+" مش هيتحسب",true)})}]]);O.appendChild(d)});
   rtRender(A.rota)}
-function rtRender(R){if(!R)return;var sel=$("rtDay");
-  if(!RTDAY||!R.days.some(function(d){return d.date===RTDAY}))RTDAY=R.days[0].date;
+// توزيع الشيفتات بالأسبوع (السبت للجمعة): شيفت واحد للأسبوع كله لكل موظف، ويتغير يوم لوحده من «الأيام»
+var RTW=0,RTOPEN={};
+function rtCur(d){return d.set?(d.off?"إجازة":d.code):""}
+function rtNorm(d){return !d.fri&&!d.usualOff}
+function rtOpt(s,d){var o0=mk("option","",d.set?"رجّعه للعادي":d.off?"العادي: إجازة":d.codes&&d.codes.length>1?"مش متحدد":"العادي: "+d.name);o0.value="";s.appendChild(o0);
+  (ST.admin.shiftOpts||[]).forEach(function(x){var o=mk("option","",x.name);o.value=x.code;s.appendChild(o)});var oo=mk("option","","إجازة");oo.value="إجازة";s.appendChild(oo)}
+function rtRender(R){if(!R)return;
   var sig=JSON.stringify(R);if(sig!==RTSIG){RTSIG=sig;RTED={}}
-  if(sel.getAttribute("data-k")!==R.days[0].date){sel.innerHTML="";R.days.forEach(function(d,i){var o=mk("option","",(i===0?"النهارده ":"")+wdS(d.wd)+" "+dm(d.date));o.value=d.date;sel.appendChild(o)});sel.setAttribute("data-k",R.days[0].date)}
-  sel.value=RTDAY;sel.disabled=BUSY;
-  var opts=(ST.admin.shiftOpts||ST.shiftAll||[]),L=$("rtList");L.innerHTML="";var ch=0;
-  R.emps.forEach(function(e){var d=e.days.filter(function(x){return x.date===RTDAY})[0];if(!d)return;
-    var cur=d.set?(d.off?"إجازة":d.code):"",v=RTED.hasOwnProperty(e.name)?RTED[e.name]:cur;if(v!==cur)ch++;
-    var r=mk("div","mrow"),a=mk("span","",e.name);if(d.leave)a.appendChild(mk("small",""," · عنده إجازة ("+d.leave+")"));
-    var s=mk("select");s.style.cssText="width:auto;max-width:58%;min-height:38px;padding:6px 10px";s.disabled=BUSY;s.setAttribute("aria-label","شيفت "+e.name);
-    var o0=mk("option","",d.set?"رجّعه لشيفته العادي":d.codes&&d.codes.length>1?"مش متحدد (يختار وهو بيمضي)":"العادي: "+plDesc(d));o0.value="";s.appendChild(o0);
-    opts.forEach(function(x){var o=mk("option","",x.name);o.value=x.code;s.appendChild(o)});var oo=mk("option","","إجازة");oo.value="إجازة";s.appendChild(oo);
-    s.value=v;if(s.value!==v)s.value="";if(v!==cur)s.style.outline="2px solid var(--y)";
-    s.onchange=function(){RTED[e.name]=s.value;rtRender(R)};r.appendChild(a);r.appendChild(s);L.appendChild(r)});
-  $("rtNote").textContent="اختار لكل واحد شيفته في اليوم ده. اللي تسيبه «مش متحدد» بيختار شيفته وهو بيمضي زي دلوقتي، والجمعة على شيفت الجمعة، ويوم إجازته الثابت إجازة. اللي تحطه هنا بيظهر للموظف في «شيفتاتي»، وبيتحسب عليه التأخير والأوفر في اليوم ده.";
-  $("rtSave").disabled=BUSY||!ch;$("rtSave").textContent=ch?"احفظ ("+ch+" تغيير)":"احفظ شيفتات اليوم ده"}
-$("rtDay").onchange=function(){if(Object.keys(RTED).length&&!confirm("فيه تغييرات ماتحفظتش في اليوم ده، تسيبها؟")){this.value=RTDAY;return}RTED={};RTDAY=this.value;render()};
-$("rtSave").onclick=function(){var A=ST&&ST.admin;if(!A||!A.rota)return;var set={},n=0;
-  A.rota.emps.forEach(function(e){if(!RTED.hasOwnProperty(e.name))return;var d=e.days.filter(function(x){return x.date===RTDAY})[0],cur=d&&d.set?(d.off?"إجازة":d.code):"";if(RTED[e.name]!==cur){set[e.name]=RTED[e.name];n++}});
-  if(!n)return;call("adminSetRota",[ME.name,ME.pin,RTDAY,set],function(st){RTED={};setST(st);show("اتحفظت شيفتات يوم "+dm(RTDAY)+" ✓",true)})};
+  var W=$("rtWk");W.innerHTML="";[0,1].forEach(function(w){var ds=R.days.slice(w*7,w*7+7),b=mk("button","",(w?"الأسبوع الجاي":"الأسبوع ده")+" "+dm(ds[0].date)+"–"+dm(ds[6].date));b.type="button";b.disabled=BUSY;b.setAttribute("aria-pressed",String(w===RTW));b.onclick=function(){RTW=w;rtRender(R)};W.appendChild(b)});
+  var days=R.days.slice(RTW*7,RTW*7+7),L=$("rtList");L.innerHTML="";var ch=0;
+  var ed=function(d){return d.date>=ST.date},key=function(e,d){return e.name+"|"+d.date},val=function(e,d){var k=key(e,d);return RTED.hasOwnProperty(k)?RTED[k]:rtCur(d)};
+  R.emps.forEach(function(e){var ws=e.days.filter(function(d){return days.some(function(x){return x.date===d.date})});
+    ws.forEach(function(d){if(val(e,d)!==rtCur(d))ch++});
+    var box=mk("div");box.style.cssText="padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px";
+    var r=mk("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px";var a=mk("b","",e.name);
+    var nd=ws.filter(function(d){return ed(d)&&rtNorm(d)}),vs=nd.map(function(d){return val(e,d)}),same=vs.length&&vs.every(function(v){return v===vs[0]});
+    var s=mk("select");s.style.cssText="width:auto;max-width:62%;min-height:38px;padding:6px 10px";s.disabled=BUSY||!nd.length;s.setAttribute("aria-label","شيفت "+e.name+" الأسبوع كله");
+    var om=mk("option","","مختلف كل يوم");om.value="__m";om.disabled=true;s.appendChild(om);
+    var o0=mk("option","","مش متحدد (يختار وهو بيمضي)");o0.value="";s.appendChild(o0);
+    (ST.admin.shiftOpts||[]).forEach(function(x){if(x.code===(ST.admin.friShift||"FRI"))return;var o=mk("option","",x.name);o.value=x.code;s.appendChild(o)});
+    s.value=same?vs[0]:"__m";if(s.value===""&&same&&vs[0]!=="")s.value="__m";
+    s.onchange=function(){var v=s.value;nd.forEach(function(d){RTED[key(e,d)]=v});rtRender(R)};
+    r.appendChild(a);r.appendChild(s);box.appendChild(r);
+    var lk=mk("button","link",(RTOPEN[e.name]?"اقفل الأيام":"الأيام")+" · "+ws.map(function(d){var v=val(e,d);return ({"السبت":"سبت","الأحد":"حد","الاثنين":"اتنين","الثلاثاء":"تلات","الأربعاء":"أربع","الخميس":"خميس","الجمعة":"جمعة"}[d.wd]||d.wd)+": "+(v==="إجازة"||(!v&&d.off)?"إجازة":v?((ST.admin.shiftOpts||[]).filter(function(x){return x.code===v})[0]||{name:v}).name.split(" ")[0]:d.fri?"جمعة":"—")}).join("، "));
+    lk.type="button";lk.style.cssText="justify-self:start;font-size:.78rem;text-align:start";lk.onclick=function(){RTOPEN[e.name]=!RTOPEN[e.name];rtRender(R)};box.appendChild(lk);
+    if(RTOPEN[e.name])ws.forEach(function(d){var dr=mk("div","mrow"),dl=mk("span","",wdS(d.wd));dl.appendChild(mk("small",""," "+dm(d.date)+(d.leave?" · عنده إجازة":"")));
+      var ds=mk("select");ds.style.cssText="width:auto;max-width:62%;min-height:34px;padding:4px 8px";ds.disabled=BUSY||!ed(d);rtOpt(ds,d);var v=val(e,d);ds.value=v;if(ds.value!==v)ds.value="";
+      if(v!==rtCur(d))ds.style.outline="2px solid var(--y)";ds.onchange=function(){RTED[key(e,d)]=ds.value;rtRender(R)};dr.appendChild(dl);dr.appendChild(ds);box.appendChild(dr)});
+    L.appendChild(box)});
+  $("rtNote").textContent="اختار لكل موظف شيفته للأسبوع كله، ولو يوم مختلف دوس «الأيام» تحت اسمه. الجمعة بتفضل على شيفت الجمعة ويوم إجازته الثابت إجازة إلا لو غيّرتهم من «الأيام». الأيام اللي فاتت مابتتغيرش.";
+  $("rtSave").disabled=BUSY||!ch;$("rtSave").textContent=ch?"احفظ ("+ch+" تغيير)":"احفظ الأسبوع";$("rtCopy").disabled=BUSY}
+$("rtSave").onclick=function(){var A=ST&&ST.admin;if(!A||!A.rota)return;var list=[];
+  A.rota.emps.forEach(function(e){e.days.forEach(function(d){var k=e.name+"|"+d.date;if(RTED.hasOwnProperty(k)&&RTED[k]!==rtCur(d)&&d.date>=ST.date)list.push({date:d.date,name:e.name,code:RTED[k]})})});
+  if(!list.length)return;call("adminSetRotaMany",[ME.name,ME.pin,list],function(st){RTED={};setST(st);show("اتحفظت الشيفتات ✓ ("+list.length+" يوم)",true)})};
+$("rtCopy").onclick=function(){var A=ST&&ST.admin;if(!A||!A.rota)return;var st0=A.rota.days[RTW*7].date;
+  if(!confirm("هنسخ شيفتات الأسبوع اللي قبله على الأسبوع ده (من "+dm(st0)+")، والأيام اللي لسه مجاتش بس. اللي متحطوط في الأسبوع ده هيتغير. أكمل؟"))return;
+  call("adminCopyRota",[ME.name,ME.pin,st0],function(st){RTED={};setST(st);show("اتنسخ الأسبوع ✓",true)})};
 var _r6=render;render=function(){_r6();plRender();ownRender()};
 
 </script>
