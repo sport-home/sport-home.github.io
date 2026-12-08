@@ -542,6 +542,19 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
     <div id="lvList" class="lst"></div>
     <div id="arList" class="lst"></div>
     <div id="nqList" class="lst"></div>
+    <div id="plBox" class="lst" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 class="ah" style="margin:0">شيفتاتي</h3><button class="link" id="plMore" type="button"></button></div>
+      <div id="plList"></div>
+      <button class="btn ghost" id="srOpen" type="button">اطلب تغيير شيفت</button>
+      <div id="srForm" hidden style="display:grid;gap:10px">
+        <label>اليوم<select id="srDate"></select></label>
+        <label>الشيفت اللي عاوزه<select id="srCode"></select></label>
+        <input id="srWhy" maxlength="150" placeholder="السبب">
+        <p class="sub" style="margin:0">الطلب بيروح لصاحب المحل، ولو وافق اليوم ده بس اللي بيتغير.</p>
+        <button class="btn" id="srSend" type="button">ابعت الطلب</button>
+      </div>
+      <div id="srList" class="lst"></div>
+    </div>
     <details class="acc" id="accMe"><summary><span class="ib i-user">حسابي</span></summary><div class="in">
     <div class="phRow"><span class="av big" id="phAv"></span><div><b>صورتك</b><small class="sub">بتظهر جنب اسمك في شاشة الدخول</small><label class="link phBtn">غيّر صورتك<input type="file" accept="image/*" id="phIn" hidden></label></div></div>
     <button class="link ib i-bolt" id="lnkBtn" type="button" style="justify-self:start">ادخل على طول من غير رقم سري</button>
@@ -569,7 +582,15 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
       <div id="gNq" class="lst"><h3 class="ah">نواقص مستنية الموافقة</h3><div class="lst" id="adNq"></div></div>
       <div id="gEarly" class="lst"><h3 class="ah">مشي بدري</h3><div class="lst" id="adEarly"></div></div>
       <div id="gFg" class="lst"><h3 class="ah">نسيوا يمضوا انصراف</h3><div class="lst" id="adFg"></div></div>
+      <div id="gSr" class="lst" hidden><h3 class="ah">طلبات تغيير شيفت</h3><div class="lst" id="adSr"></div></div>
+      <div id="gOt" class="lst" hidden><h3 class="ah">أوفر تايم مستني موافقتك</h3><div class="lst" id="adOt"></div></div>
     </div>
+    <details class="acc" id="accRota" hidden><summary><span class="ib i-users">توزيع الشيفتات</span></summary><div class="in" style="display:grid;gap:10px">
+      <label>اليوم<select id="rtDay"></select></label>
+      <p class="sub" id="rtNote" style="margin:0"></p>
+      <div id="rtList"></div>
+      <button class="btn" id="rtSave" type="button">احفظ شيفتات اليوم ده</button>
+    </div></details>
     <h3 class="ah">النهارده</h3>
     <div class="glance" id="adGlance"></div>
     <div id="adToday"></div>
@@ -820,6 +841,7 @@ function render(){
     else c.appendChild(chip("في المعاد","ok"));
     if(t.late)c.appendChild(chip("متأخر "+mnT(t.late),""));
     if(t.ot2)c.appendChild(chip("أوفر تايم × 2: "+hrs(t.ot2),"ot"));
+    else if(t.otRaw>0)c.appendChild(t.otDec==="مرفوض"?chip("الأوفر تايم ("+hrs(t.otRaw)+" ساعة) اترفض","bad"):chip("أوفر "+hrs(t.otRaw)+" ساعة، مستني موافقة صاحب المحل","warn"));
     if(t.early>0)c.appendChild(t.earlyDec==="يتخصم"?chip("مشيت بدري "+mnT(t.early)+"، واتخصموا","bad"):t.earlyDec==="مايتخصمش"?chip("مشيت بدري "+mnT(t.early)+"، ومن غير خصم","ok"):chip("مشيت بدري "+mnT(t.early)+"، مستني قرار المدير","warn"));
   } else c.appendChild(chip("لسه مامضتش حضور النهارده",""));
   $("exBox").hidden=!!t.note||!EXO;$("exLink").hidden=!!t.note;$("exLink").textContent=EXO?"إلغاء":"إذن";$("exState").hidden=!t.note;$("exBtn").disabled=BUSY;
@@ -1009,7 +1031,7 @@ $("stfRef").onclick=function(){stfLoad(SB?SB.month:"")};
 $("stfMonth").onchange=function(){SBOPEN={};stfLoad(this.value)};
 $("stfCsv").onclick=function(){if(SB)supCsv(SB.details,true,SB)};
 function admTidy(){var A=ST&&!ST.sup&&ST.admin,nb=$("navBadge");if(!A){nb.hidden=true;$("subBadge").hidden=true;return}
-  var t=0;[["gEx",A.excuses.length],["gLv",(A.leaves||[]).length],["gAr",(A.advReqs||[]).length],["gNq",(A.nqReqs||[]).length,!A.isOwner],["gEarly",A.early.length],["gFg",(A.forgot||[]).length]].forEach(function(x){$(x[0]).hidden=!x[1];if(!x[2])t+=x[1]});
+  var t=0;[["gEx",A.excuses.length],["gLv",(A.leaves||[]).length],["gAr",(A.advReqs||[]).length],["gNq",(A.nqReqs||[]).length,!A.isOwner],["gEarly",A.early.length],["gFg",(A.forgot||[]).length],["gSr",(A.shReqs||[]).length],["gOt",(A.ot||[]).length]].forEach(function(x){$(x[0]).hidden=!x[1];if(!x[2])t+=x[1]});
   $("adNone").hidden=t>0;$("adNeedH").textContent=t?"محتاج ردك ("+t+")":"محتاج ردك";nb.hidden=!t;nb.textContent=t;var sb=$("subBadge");sb.hidden=!t;sb.textContent=t}
 function myLink(box){call("getMyLink",[ME.name,ME.pin],function(u){box.innerHTML="";box.hidden=false;box.appendChild(mk("div","","ده لينكك الشخصي. افتحه، وبعدين ضيفه للشاشة الرئيسية وادخل منه كل مرة، هتلاقي نفسك داخل على طول."));var a=mk("a","btn","افتح لينكي الشخصي");a.href=u;a.target="_top";a.style.cssText="display:block;text-decoration:none;text-align:center";box.appendChild(a);box.appendChild(mk("small","sub","اللينك ده بتاعك لوحدك، ماتبعتوش لحد. ولو غيّرت رقمك السري لازم تعمل لينك جديد."))})}
 $("lnkBtn").onclick=function(){myLink($("lnkBox"))};$("sLnkBtn").onclick=function(){myLink($("sLnkBox"))};
@@ -1777,6 +1799,61 @@ $("sxBox").addEventListener("change",function(e){var t=e.target;
   if(k==="sales"){sxCall("socArch",[SX.month,"sales",t.value],"اتحفظ ✓");return}
   var cur={};try{cur=JSON.parse((SX.arch||{})[k]||"{}")}catch(er){}cur[t.getAttribute("data-k")]=t.value;sxCall("socArch",[SX.month,k,JSON.stringify(cur)],"اتحفظ ✓")});
 var _r5=render;render=function(){if(ST&&ST.soc){$("login").hidden=true;$("goBtn").disabled=BUSY;navUpd();sxAfter();return}_r5();sxAfter()};
+// شيفتاتي + طلب تغيير شيفت (الموظف)، وتوزيع الشيفتات + طلبات التغيير + موافقة الأوفر تايم (صاحب المحل)
+var PLALL=false,RTDAY=null,RTED={},RTSIG=null;
+function hm12(m){if(m==null)return"";m=m%1440;var h=Math.floor(m/60),x=m%60;return (h%12||12)+(x?":"+pad(x):"")+" "+(h<12?"ص":"م")}
+function wdS(w){return {"السبت":"السبت","الأحد":"الحد","الاثنين":"الاتنين","الثلاثاء":"التلات","الأربعاء":"الأربع","الخميس":"الخميس","الجمعة":"الجمعة"}[w]||w}
+function plDesc(d){if(d.off)return "إجازة";if(d.codes&&d.codes.length>1)return "لسه متحددش";return d.name}
+function plRender(){var B=$("plBox");if(!ST||ST.sup||ST.soc||!ST.plan){B.hidden=true;return}B.hidden=false;
+  var P=ST.plan,L=$("plList");L.innerHTML="";
+  (PLALL?P:P.slice(0,7)).forEach(function(d,i){var r=mk("div","mrow"),a=mk("span","",(d.date===ST.date?"النهارده":wdS(d.wd)));a.appendChild(mk("small",""," "+dm(d.date)));
+    var tt=d.date===ST.date&&ST.today&&ST.today.in&&ST.today.shiftName;
+    var b=mk("b","",d.leave?"إجازة ("+d.leave+")":tt?ST.today.shiftName:plDesc(d));if(d.off||d.leave)b.style.opacity=".7";if(d.date===ST.date)a.style.fontWeight="700";
+    r.appendChild(a);r.appendChild(b);L.appendChild(r)});
+  $("plMore").textContent=PLALL?"الأسبوع ده بس":"الأسبوع الجاي كمان";
+  var F=$("srForm");$("srOpen").textContent=F.hidden?"اطلب تغيير شيفت":"إلغاء";$("srSend").disabled=BUSY;$("srOpen").disabled=BUSY;
+  var sd=$("srDate"),sig=P.map(function(d){return d.date+plDesc(d)}).join("|");
+  if(sd.getAttribute("data-sig")!==sig){var cur=sd.value;sd.innerHTML="";P.forEach(function(d){var o=mk("option","",wdS(d.wd)+" "+dm(d.date)+" — دلوقتي: "+plDesc(d));o.value=d.date;sd.appendChild(o)});if(cur)sd.value=cur;sd.setAttribute("data-sig",sig)}
+  var sc=$("srCode");if(sc.options.length!==(ST.shiftAll||[]).length){sc.innerHTML="";(ST.shiftAll||[]).forEach(function(s){var o=mk("option","",s.name);o.value=s.code;sc.appendChild(o)})}
+  var SL=$("srList");SL.innerHTML="";(ST.shReqs||[]).forEach(function(x){var r=mk("div","mrow"),a=mk("span","",wdS(x.wd)+" "+dm(x.date));a.appendChild(mk("small",""," · "+x.from+" ← "+x.to));r.appendChild(a);
+    r.appendChild(chip(x.status==="مستني"?"مستني الموافقة":x.status+(x.by?" ("+x.by+")":""),x.status==="موافق"?"ok":x.status==="مرفوض"?"bad":"warn"));SL.appendChild(r)})}
+$("plMore").onclick=function(){PLALL=!PLALL;render()};
+$("srOpen").onclick=function(){$("srForm").hidden=!$("srForm").hidden;render()};
+$("srSend").onclick=function(){var dt=$("srDate").value,c=$("srCode").value,w=$("srWhy").value.trim();if(!dt||!c){show("اختار اليوم والشيفت",false);return}if(!w){show("اكتب السبب",false);return}
+  call("requestShift",[ME.name,ME.pin,dt,c,w],function(st){setST(st);$("srWhy").value="";$("srForm").hidden=true;show("اتبعت طلب تغيير الشيفت ✓ الرد هيظهرلك هنا",true)})};
+function acts(D,list){var ac=mk("div","acts");list.forEach(function(o){var b=mk("button",o[1],o[0]);b.type="button";b.disabled=BUSY;b.onclick=o[2];ac.appendChild(b)});D.appendChild(ac)}
+function ownRender(){var A=ST&&!ST.sup&&!ST.soc&&ST.admin;$("accRota").hidden=!(A&&A.isOwner&&A.rota);
+  var S=$("adSr"),O=$("adOt");S.innerHTML="";O.innerHTML="";if(!A||!A.isOwner)return;
+  (A.shReqs||[]).forEach(function(x){var d=mk("div","req"),t=mk("div");t.appendChild(mk("b","",x.name));t.appendChild(mk("small","sub"," · "+wdS(x.wd)+" "+dm(x.date)));d.appendChild(t);
+    d.appendChild(mk("div","","عاوز «"+x.to+"» بدل «"+x.from+"»"));if(x.reason)d.appendChild(mk("small","sub","«"+x.reason+"»"));
+    acts(d,[["موافق","btn",function(){call("adminShiftReq",[ME.name,ME.pin,x.row,true],function(st){setST(st);show(x.name+": اتغير شيفته يوم "+dm(x.date)+" ✓",true)})}],["مرفوض","btn ghost",function(){call("adminShiftReq",[ME.name,ME.pin,x.row,false],function(st){setST(st);show("اترفض طلب "+x.name,true)})}]]);S.appendChild(d)});
+  var T=A.shiftTimes||{};
+  (A.ot||[]).forEach(function(x){var d=mk("div","req"),t=mk("div"),s=T[x.shift];t.appendChild(mk("b","",x.name));t.appendChild(mk("small","sub"," · "+dm(x.date)));d.appendChild(t);
+    d.appendChild(mk("div","","أوفر "+hrs(x.hrs)+" ساعة (بتتحسب × 2)"));
+    d.appendChild(mk("small","sub","حضر "+clock12(x.in)+" ومشي "+clock12(x.out)+(s?" · شيفته "+s.name:"")));
+    acts(d,[["وافق على الأوفر","btn",function(){call("adminDecide",[ME.name,ME.pin,x.row,x.date,x.name,"ot",true],function(st){setST(st);show("اتحسب أوفر "+x.name+" ✓",true)})}],["مايتحسبش","btn ghost",function(){call("adminDecide",[ME.name,ME.pin,x.row,x.date,x.name,"ot",false],function(st){setST(st);show("أوفر "+x.name+" مش هيتحسب",true)})}]]);O.appendChild(d)});
+  rtRender(A.rota)}
+function rtRender(R){if(!R)return;var sel=$("rtDay");
+  if(!RTDAY||!R.days.some(function(d){return d.date===RTDAY}))RTDAY=R.days[0].date;
+  var sig=JSON.stringify(R);if(sig!==RTSIG){RTSIG=sig;RTED={}}
+  if(sel.getAttribute("data-k")!==R.days[0].date){sel.innerHTML="";R.days.forEach(function(d,i){var o=mk("option","",(i===0?"النهارده ":"")+wdS(d.wd)+" "+dm(d.date));o.value=d.date;sel.appendChild(o)});sel.setAttribute("data-k",R.days[0].date)}
+  sel.value=RTDAY;sel.disabled=BUSY;
+  var opts=(ST.admin.shiftOpts||ST.shiftAll||[]),L=$("rtList");L.innerHTML="";var ch=0;
+  R.emps.forEach(function(e){var d=e.days.filter(function(x){return x.date===RTDAY})[0];if(!d)return;
+    var cur=d.set?(d.off?"إجازة":d.code):"",v=RTED.hasOwnProperty(e.name)?RTED[e.name]:cur;if(v!==cur)ch++;
+    var r=mk("div","mrow"),a=mk("span","",e.name);if(d.leave)a.appendChild(mk("small",""," · عنده إجازة ("+d.leave+")"));
+    var s=mk("select");s.style.cssText="width:auto;max-width:58%;min-height:38px;padding:6px 10px";s.disabled=BUSY;s.setAttribute("aria-label","شيفت "+e.name);
+    var o0=mk("option","",d.set?"رجّعه لشيفته العادي":d.codes&&d.codes.length>1?"مش متحدد (يختار وهو بيمضي)":"العادي: "+plDesc(d));o0.value="";s.appendChild(o0);
+    opts.forEach(function(x){var o=mk("option","",x.name);o.value=x.code;s.appendChild(o)});var oo=mk("option","","إجازة");oo.value="إجازة";s.appendChild(oo);
+    s.value=v;if(s.value!==v)s.value="";if(v!==cur)s.style.outline="2px solid var(--y)";
+    s.onchange=function(){RTED[e.name]=s.value;rtRender(R)};r.appendChild(a);r.appendChild(s);L.appendChild(r)});
+  $("rtNote").textContent="اختار لكل واحد شيفته في اليوم ده. اللي تسيبه «مش متحدد» بيختار شيفته وهو بيمضي زي دلوقتي، والجمعة على شيفت الجمعة، ويوم إجازته الثابت إجازة. اللي تحطه هنا بيظهر للموظف في «شيفتاتي»، وبيتحسب عليه التأخير والأوفر في اليوم ده.";
+  $("rtSave").disabled=BUSY||!ch;$("rtSave").textContent=ch?"احفظ ("+ch+" تغيير)":"احفظ شيفتات اليوم ده"}
+$("rtDay").onchange=function(){if(Object.keys(RTED).length&&!confirm("فيه تغييرات ماتحفظتش في اليوم ده، تسيبها؟")){this.value=RTDAY;return}RTED={};RTDAY=this.value;render()};
+$("rtSave").onclick=function(){var A=ST&&ST.admin;if(!A||!A.rota)return;var set={},n=0;
+  A.rota.emps.forEach(function(e){if(!RTED.hasOwnProperty(e.name))return;var d=e.days.filter(function(x){return x.date===RTDAY})[0],cur=d&&d.set?(d.off?"إجازة":d.code):"";if(RTED[e.name]!==cur){set[e.name]=RTED[e.name];n++}});
+  if(!n)return;call("adminSetRota",[ME.name,ME.pin,RTDAY,set],function(st){RTED={};setST(st);show("اتحفظت شيفتات يوم "+dm(RTDAY)+" ✓",true)})};
+var _r6=render;render=function(){_r6();plRender();ownRender()};
 
 </script>
 </body></html>
