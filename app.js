@@ -789,6 +789,13 @@ logoSvg($("lgTop"));
 function markSvg(el){el.innerHTML='<path fill="currentColor" d="'+LOGO[0][2]+'"/>'}
 markSvg($("lgMark"));markSvg($("bootMark"));
 
+// صفحة الموظف الجاهزة في Supabase (السيرفر بيحسبها بعد أي حفظ). بتتقري بتوكن اللينك الشخصي بس، والمفتاح ده عام عادي
+var SB_URL="https://ssuokvksuwscxepnpfyv.supabase.co",SB_PUB="sb_publishable_73_Nb7UM8xi78aAm2LU9lw_TdCxcChP",SNAP_MAX=35*60000;
+function snapGet(ok,no){var p=String(ME&&ME.pin||"");if(p.indexOf("tk:")!==0||!window.fetch)return no();
+  var done=false,fin=function(f){if(done)return false;done=true;clearTimeout(tm);return true},tm=setTimeout(function(){if(fin())no()},3000);
+  fetch(SB_URL+"/rest/v1/rpc/get_snapshot",{method:"POST",headers:{apikey:SB_PUB,"Content-Type":"application/json"},body:JSON.stringify({p_name:ME.name,p_token:p.slice(3)})})
+   .then(function(r){return r.ok?r.json():null}).then(function(s){if(!fin())return;var t=new Date(),td=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
+     if(s&&s.name===ME.name&&s.date===td&&Date.now()-Number(s._at)<SNAP_MAX){delete s._at;ok(s)}else no()},function(){if(fin())no()})}
 // فتح أسرع: لو حد داخل قبل كده بنجيب صفحته على طول من غير ما نستنى قايمة الأسامي،
 // والأسامي متخزنة على الموبايل فشاشة الدخول بتظهر فوراً وبتتحدث لما توصل
 (function(){var SAVED=BOOT||load();if(BOOT)save();
@@ -799,8 +806,12 @@ markSvg($("lgMark"));markSvg($("bootMark"));
       if(sn&&sn.who===ME.name&&sn.st&&sn.st.date===td){ST=sn.st;SNAP=ST;STALE=true}}catch(e){}
     var gs=function(st){setST(st);STALE=false;saveLast(ME.name);tok()},gf=function(e){if(STALE){STALE=false;ST=null;try{localStorage.removeItem("sh_st")}catch(x){}}return false};
     // لو الصفحة القديمة ظاهرة، التحديث بيحصل في الخلفية والزراير شغالة على طول. لو الموظف عمل حاجة قبل ما التحديث يوصل، نتجاهل التحديث القديم
-    if(STALE){var s0=OPSEQ;google.script.run.withSuccessHandler(function(st){if(OPSEQ!==s0){STALE=false;render();return}gs(st);render()}).withFailureHandler(function(e){if(OPSEQ!==s0){STALE=false;render();return}gf(e);show(((e&&e.message)||"حصلت مشكلة، جرّب تاني").replace(/^LOCKED:/,""),false);if(!ST)startLogin();render()}).getStatus(ME.name,ME.pin)}
-    else call("getStatus",[ME.name,ME.pin],gs,gf)}
+    var srv=function(){if(STALE){var s0=OPSEQ;google.script.run.withSuccessHandler(function(st){if(OPSEQ!==s0){STALE=false;render();return}gs(st);render()}).withFailureHandler(function(e){if(OPSEQ!==s0){STALE=false;render();return}gf(e);show(((e&&e.message)||"حصلت مشكلة، جرّب تاني").replace(/^LOCKED:/,""),false);if(!ST)startLogin();render()}).getStatus(ME.name,ME.pin)}
+      else call("getStatus",[ME.name,ME.pin],gs,gf)};
+    // الأول صفحته الجاهزة من Supabase (أقل من ثانية). لو مش موجودة أو قديمة، من السيرفر زي الأول
+    // من غير صفحة قديمة: BUSY عشان شاشة الدخول ماتظهرش وإحنا مستنيين
+    var q0=OPSEQ,wb=!STALE;if(wb){BUSY=true;render()}
+    snapGet(function(s){if(wb)BUSY=false;if(OPSEQ!==q0){STALE=false;render();return}gs(s);render()},function(){if(wb)BUSY=false;srv()})}
   else{ME=SAVED;if(EMPS.length){READY=true;startLogin()}}
   google.script.run.withSuccessHandler(function(list){
     EMPS=list;try{localStorage.setItem("sh_emps",JSON.stringify(list))}catch(e){}
