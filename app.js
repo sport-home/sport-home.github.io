@@ -11,7 +11,10 @@ function egpG(x){return Math.round(x||0).toLocaleString("en-US")+" ج"}
 function hrs(h){if(!h)return "0:00";var s=h<0?"-":"";h=Math.abs(h);var m=Math.round(h*60);return s+Math.floor(m/60)+":"+pad(m%60)}
 function clock12(t){if(!t)return "—";var p=t.split(":"),h=+p[0];return (h%12||12)+":"+p[1]+" "+(h<12?"ص":"م")}
 function show(t,ok){var m=$("msg");m.textContent=t;m.className="msg "+(ok?"ok":"err");m.hidden=false;clearTimeout(show.t);show.t=setTimeout(function(){m.hidden=true},5000)}
-function save(){try{localStorage.setItem("sh_me",JSON.stringify(ME))}catch(e){}}
+function save(){try{localStorage.setItem("sh_me",JSON.stringify(ME))}catch(e){}tok()}
+// بدل ما الرقم السري نفسه يفضل متخزن في الموبايل، بنخزن كود اللينك الشخصي (tk:) اللي السيرفر بيقبله زيه
+function tok(){if(!ME||!ME.pin||String(ME.pin).indexOf("tk:")===0)return;var n=ME.name,p=ME.pin;
+  google.script.run.withSuccessHandler(function(u){var k=/[?&]k=([^&#]+)/.exec(u||"");if(k&&ME&&ME.name===n&&ME.pin===p){ME.pin="tk:"+decodeURIComponent(k[1]);try{localStorage.setItem("sh_me",JSON.stringify(ME))}catch(e){}}}).withFailureHandler(function(){}).getMyLink(n,p)}
 function load(){try{return JSON.parse(localStorage.getItem("sh_me")||"null")}catch(e){return null}}
 var BGCALL={adminDecide:1,adminLeave:1,adminShortage:1,adminAdvance:1,requestExcuse:1,requestShortage:1,requestLeave:1,requestAdvance:1,supPay:1,supSetSales:1,supShortageDone:1,supAddPenalty:1,adminAdd:1,adminAddLeave:1,adminSetFri:1},BGQ=[],BGRUN=false;
 function bgCall(fn,args,ok,fail){var key=fn+JSON.stringify(args);if(BGQ.some(function(j){return j.key===key}))return;BGQ.push({key:key,fn:fn,args:args,ok:ok,fail:fail});show("بيتحفظ... كمّل شغلك عادي",true);bgNext()}
@@ -788,7 +791,7 @@ markSvg($("lgMark"));markSvg($("bootMark"));
     // آخر صفحة اتفتحت النهارده بتظهر على طول لحد ما الجديدة توصل
     try{var sn=JSON.parse(localStorage.getItem("sh_st")||"null"),t=new Date(),td=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
       if(sn&&sn.who===ME.name&&sn.st&&sn.st.date===td){ST=sn.st;SNAP=ST;STALE=true}}catch(e){}
-    call("getStatus",[ME.name,ME.pin],function(st){setST(st);STALE=false;saveLast(ME.name)},function(e){if(STALE){STALE=false;ST=null;try{localStorage.removeItem("sh_st")}catch(x){}}return false})}
+    call("getStatus",[ME.name,ME.pin],function(st){setST(st);STALE=false;saveLast(ME.name);tok()},function(e){if(STALE){STALE=false;ST=null;try{localStorage.removeItem("sh_st")}catch(x){}}return false})}
   else{ME=SAVED;if(EMPS.length){READY=true;startLogin()}}
   google.script.run.withSuccessHandler(function(list){
     EMPS=list;try{localStorage.setItem("sh_emps",JSON.stringify(list))}catch(e){}
