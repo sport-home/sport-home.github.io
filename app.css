@@ -344,55 +344,5 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
 .subnav button{font-size:.8rem}
 .wrap[data-tab="set"] [data-pg]:not([data-pg="set"]){display:none!important}
 
-.wrap[data-tab="soc"] [data-pg]:not([data-pg="soc"]){display:none!important}
-#sxBox{display:grid;gap:12px;min-width:0}
-.sx-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.sx-head h2{margin:0}
-.sx-head select{width:auto;min-height:38px;padding:6px 10px}
-.sx-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.sx-tabs::-webkit-scrollbar{display:none}
-.sx-tabs button{flex:0 0 auto;border:1px solid var(--line,#2a2a2a);background:var(--surface2,#1f1f1f);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.86rem;color:var(--muted);white-space:nowrap;min-height:auto}
-.sx-tabs button[aria-pressed="true"]{background:#FFDE17;border-color:#FFDE17;color:#111}
-.sx-tabs.sub button{padding:6px 12px;font-size:.8rem;border-radius:10px}
-.sx-tabs.sub button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg,#0b0b0b)}
-.sx-c{background:var(--surface2,#1f1f1f);border-radius:14px;padding:12px;display:grid;gap:8px;min-width:0}
-.sx-c.hl{box-shadow:inset 0 0 0 1.5px #FFDE17}
-.sx-c.late{box-shadow:inset 0 0 0 1.5px #FFB35C}
-.sx-c.ret{box-shadow:inset 0 0 0 1.5px #FF8A80;background:rgba(255,138,128,.12)}
-.sx-c.done{opacity:.62}
-.sx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
-.sx-row>*{min-width:0}
-.sx-t{font-weight:600}
-.sx-m{color:var(--muted);font-size:.8rem}
-.sx-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.78rem;color:var(--muted)}
-.sx-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.sx-b{border:1px solid var(--line,#2a2a2a);background:transparent;border-radius:10px;padding:6px 10px;font-size:.8rem;font-weight:600;white-space:nowrap;min-height:36px;color:var(--ink);width:auto}
-.sx-b.y{background:#FFDE17;border-color:#FFDE17;color:#111}
-.sx-b.red{color:#FF8A80}
-.sx-pre{white-space:pre-wrap;background:var(--bg,#0b0b0b);border-radius:10px;padding:10px;font-size:.88rem;overflow-wrap:anywhere}
-.sx-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.86rem;margin:0}
-.sx-kv dt{color:var(--muted)}.sx-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.sx-shot{display:grid;grid-template-columns:62px 1fr;gap:10px;font-size:.85rem}
-.sx-shot b{color:#FFDE17;font-size:.78rem}
-.sx-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.sx-cal .dh{font-size:.68rem;color:var(--muted);text-align:center}
-.sx-cal button{border:1px solid var(--line,#2a2a2a);background:var(--surface2,#1f1f1f);border-radius:10px;min-height:62px;padding:4px;display:grid;align-content:start;gap:2px;text-align:start;overflow:hidden;color:var(--ink)}
-.sx-cal button b{font-size:.84rem}
-.sx-cal button span{font-size:.6rem;line-height:1.25;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.sx-cal button.off{border-color:#FFB35C}
-.sx-cal button.today{background:#FFDE17;border-color:#FFDE17;color:#111}.sx-cal button.today span{color:#3d3300}
-.sx-cal button.sel{outline:2px solid var(--ink);outline-offset:1px}
-.sx-bar{height:8px;background:var(--bg,#0b0b0b);border-radius:999px;overflow:hidden}.sx-bar i{display:block;height:100%;background:#FFDE17}
-.sx-lock{background:var(--surface2,#1f1f1f);border-radius:12px;padding:10px 12px;font-size:.84rem;color:var(--muted)}
-.sx-stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sx-stat div{background:var(--bg,#0b0b0b);border-radius:12px;padding:8px;text-align:center}
-.sx-stat b{font-size:1.2rem;display:block}
-.sx-stat small{color:var(--muted);font-size:.72rem}
-.sx-tw{overflow-x:auto}
-.sx-tw table{min-width:100%}
-.sx-f{display:grid;gap:6px}
-.sx-f label{font-size:.8rem;color:var(--muted);display:grid;gap:4px}
-.sx-f textarea{min-height:80px}
-#sxBox ul{margin:0;padding-inline-start:18px;display:grid;gap:4px;font-size:.86rem}
 
 .payHd{display:flex;justify-content:space-between;align-items:center;background:#FFDE17;color:#111;border-radius:16px;padding:12px 14px} .payHd small{display:block;color:#3d3300;font-size:.8rem} .payHd b{font-family:"Readex Pro",Tahoma,sans-serif;font-size:1.25rem} .payRow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;cursor:pointer} .payRow:focus-visible{outline:2px solid #FFDE17;outline-offset:4px;border-radius:8px} .payNm{flex:1;display:grid;min-width:0} .payNet{display:grid;justify-items:end;gap:2px} .payNet b{font-size:1.05rem} .payC.isPaid{opacity:.85}

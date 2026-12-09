@@ -167,7 +167,7 @@ function render(){
 // الدخول: الموظف بيدوس على اسمه (والأبلكيشن فاكر آخر واحد دخل) وبعدين الرقم السري
 var READY=false,LASTN=null,STALE=false,SNAP=null;
 // صفحة الموظف بتيجي على مرحلتين: الأساسي (الإمضاء) بسرعة، والباقي (الشهر والفلوس والتارجت والإدارة) في الخلفية من غير ما يقفل الزراير
-var MORESEQ=0,MORE_KEYS=["month","money","months","target","rank","branchTarget","admin","nq","ly","sx","sxPend"];
+var MORESEQ=0,MORE_KEYS=["month","money","months","target","rank","branchTarget","admin","nq","ly"];
 function setST(st){MORESEQ++;
   if(st&&st.core&&!st.sup){if(ST&&!ST.sup&&ST.name===st.name)MORE_KEYS.forEach(function(k){if(!(k in st)&&(k in ST))st[k]=ST[k]});ST=st;loadMore()}
   else ST=st;
@@ -229,15 +229,15 @@ function locShow(){var T=$("locTxt"),H=$("locHelp"),M=$("locMap");if(!ST||!ST.ge
 $("locBtn").onclick=function(){getLoc(function(){render();var T=$("locTxt");if(T)show(T.textContent,T.className==="pos")})};
 $("exLink").onclick=function(){EXO=!EXO;if(EXO){$("lvForm").hidden=true;$("arForm").hidden=true;$("nqForm").hidden=true}render();if(EXO)$("exNote").focus()};
 function navUpd(){var W=document.querySelector(".wrap"),N=$("nav");
-  if(!ST||ST.sup||ST.soc){W.removeAttribute("data-tab");N.hidden=true;$("subnav").hidden=true;if(!ST)ADMTAB="admin";if(!ST){TAB="home";EXO=false;LOCR=null;SB=null;SBOPEN={};$("stfList").innerHTML="";$("stfCard").hidden=true;["lnkBox","sLnkBox"].forEach(function(i){$(i).hidden=true;$(i).innerHTML=""})}return}
+  if(!ST||ST.sup){W.removeAttribute("data-tab");N.hidden=true;$("subnav").hidden=true;if(!ST)ADMTAB="admin";if(!ST){TAB="home";EXO=false;LOCR=null;SB=null;SBOPEN={};$("stfList").innerHTML="";$("stfCard").hidden=true;["lnkBox","sLnkBox"].forEach(function(i){$(i).hidden=true;$(i).innerHTML=""})}return}
   var own=!!(ST.admin&&ST.admin.isOwner);$("stfCard").hidden=!own;
-  var has={soc:!!ST.sx,staff:own,home:true,tgt:!$("chCard").hidden||!$("chSet").hidden||!$("tgCard").hidden||!$("lyCard").hidden||!$("rkCard").hidden||!$("bCard").hidden,month:true,money:!$("moneyCard").hidden,daily:!!ST.admin,set:!!ST.admin,admin:!$("adCard").hidden};
+  var has={staff:own,home:true,tgt:!$("chCard").hidden||!$("chSet").hidden||!$("tgCard").hidden||!$("lyCard").hidden||!$("rkCard").hidden||!$("bCard").hidden,month:true,money:!$("moneyCard").hidden,daily:!!ST.admin,set:!!ST.admin,admin:!$("adCard").hidden};
   if(!has[TAB])TAB="home";N.hidden=false;W.setAttribute("data-tab",TAB);
   var AD=TAB==="admin"||TAB==="daily"||TAB==="staff"||TAB==="set",SN=$("subnav");SN.hidden=!(AD&&ST.admin);if(AD)ADMTAB=TAB;
   Array.prototype.forEach.call(SN.querySelectorAll("button"),function(b){var k=b.getAttribute("data-s");b.hidden=!has[k];b.setAttribute("aria-pressed",String(k===TAB))});
   Array.prototype.forEach.call(N.querySelectorAll("button"),function(b){var k=b.getAttribute("data-t");b.hidden=!has[k];b.setAttribute("aria-pressed",String(k===TAB||(k==="admin"&&AD)))})}
 var ADMTAB="admin";
-function goTab(t){TAB=t;navUpd();window.scrollTo(0,0);if(TAB==="soc")sxAfter();if(TAB==="staff"&&!SB&&!BUSY)stfLoad("");if(TAB==="daily"&&!BUSY&&(!DY||DY.month!==dyMonth(DYD||ST.date)))dyLoad()}
+function goTab(t){TAB=t;navUpd();window.scrollTo(0,0);if(TAB==="staff"&&!SB&&!BUSY)stfLoad("");if(TAB==="daily"&&!BUSY&&(!DY||DY.month!==dyMonth(DYD||ST.date)))dyLoad()}
 Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){b.onclick=function(){var t=b.getAttribute("data-t");goTab(t==="admin"?ADMTAB:t)}});
 Array.prototype.forEach.call(document.querySelectorAll("#subnav button"),function(b){b.onclick=function(){goTab(b.getAttribute("data-s"))}});
 var SB=null,SBOPEN={};
@@ -810,224 +810,12 @@ markSvg($("lgMark"));markSvg($("bootMark"));
   }).withFailureHandler(function(){READY=true;show("مش قادر أوصل للشيت، جرّب تاني",false);render()}).getEmployees();
 })();
 
-/* ===== خطة السوشيال ===== */
-var SX=null,SXL=false,SXT="plan",SXS="cal",SXTT={},SXDAY=null,SXSD=null,SXED=null,SXRET=null,SXOPEN={},SXCMP=null;
-var SXWD=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
-var SXLBL={caption_formula:"معادلة الكابشن",product_rules:"قواعد الكلام عن المنتج",ad_copy:"نصوص الإعلانات",dm_replies:"ردود الرسايل",comment_rules:"قواعد التعليقات",audience:"الجمهور",headline:"العنوان",text:"النص",case:"الحالة",name:"الاسم",dates:"التواريخ",scope:"على إيه",how:"إزاي",product:"المنتج",price:"السعر",off35:"بعد 35%",buy2get2:"2 و2",buy4get6:"4 عليهم 6",weekly:"الميزانية الأسبوعية",week:"الأسبوع",budget:"الميزانية",messages_local:"رسايل",reach_store:"وصول",governorates:"محافظات",goal:"الهدف",tests:"الإعلانات التجريبية",post_id:"البوست",rules:"القواعد"};
-function sxE(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function sxN(x){return Math.round(Number(x)||0).toLocaleString("en-US")}
-function sxD(d){return Number(String(d).slice(8,10))}
-function sxWdOf(d){return SXWD[new Date(d+"T12:00:00").getDay()]}
-function sxNorm(s){return String(s||"").replace(/\s+/g,"")}
-function sxMount(p){var b=$("sxBox");if(b&&p&&b.parentNode!==p)p.appendChild(b)}
-function sxLoad(m){if(SXL||!ME)return;SXL=true;sxRender();
-  google.script.run.withSuccessHandler(function(x){SXL=false;SX=x;render()}).withFailureHandler(function(e){SXL=false;show(((e&&e.message)||"حصلت مشكلة").replace(/^Error: /,"").replace(/^LOCKED:/,""),false);sxRender()}).socGet(ME.name,ME.pin,m||(SX&&SX.month)||"")}
-function sxCall(fn,args,msg,after){if(SXL)return;SXL=true;sxRender();var r=google.script.run.withSuccessHandler(function(x){SXL=false;SX=x;if(after)after();if(msg)show(msg,true);render()}).withFailureHandler(function(e){SXL=false;show(((e&&e.message)||"حصلت مشكلة").replace(/^Error: /,"").replace(/^LOCKED:/,""),false);sxRender()});r[fn].apply(r,[ME.name,ME.pin].concat(args))}
-function sxAfter(){var c=$("sxCard");if(!c)return;
-  if(!ST){SX=null;SXL=false;c.hidden=true;return}
-  if(ST.soc){["main","monthCard","tgCard","bCard","moneyCard","rkCard","adCard","supCard","lyCard","stfCard","advCard","setCard"].forEach(function(i){if($(i))$(i).hidden=true});c.hidden=false;sxMount(c);if(!SX&&!SXL)sxLoad();sxRender();return}
-  if(ST.sup){c.hidden=true;if(STAB==="soc"){sxMount($("sT_soc"));if(!SX&&!SXL)sxLoad();sxRender()}return}
-  c.hidden=!ST.sx;var bd=$("sxBadge");if(bd){bd.hidden=!(ST.sxPend>0);bd.textContent=ST.sxPend||""}
-  if(ST.sx&&TAB==="soc"){sxMount(c);if(!SX&&!SXL)sxLoad();sxRender()}}
-function sxCan(k){var S=SX,r=S?S.role:"",o=S&&!S.closed;return {edit:(r==="مدير"||r==="سوشيال")&&o,editAds:r==="مدير"&&o,review:r==="مدير"&&o,manage:r==="مدير",soc:r==="سوشيال",money:r!=="سوشيال"}[k]}
-function sxMine(t){return SX&&(sxNorm(t.assignee)===sxNorm(SX.me)||(SX.role==="مدير"&&sxNorm(t.assignee)===sxNorm(SX.owner)))}
-function sxWho(){var s={};(SX.tasks||[]).forEach(function(t){s[t.assignee]=1});var a=Object.keys(s);a.sort(function(x,y){var mx=sxNorm(x)===sxNorm(SX.owner),my=sxNorm(y)===sxNorm(SX.owner);return mx===my?0:mx?1:-1});return a}
-function sxChip(s,c){return '<span class="chip '+(c||"")+'">'+sxE(s)+'</span>'}
-function sxSt(s){return sxChip(s||"لم يبدأ",s==="تم"?"ok":s==="اتأجل"?"warn":"")}
-function sxCopyB(t){return '<button type="button" class="sx-b" data-sx="copy" data-v="'+sxE(t)+'">نسخ</button>'}
-
-function sxRender(){var B=$("sxBox");if(!B)return;
-  if(!SX){B.innerHTML='<p class="sub">'+(SXL?"بيحمّل خطة السوشيال...":"")+'</p>';return}
-  var S=SX,h='<div class="sx-head"><div><small class="sub">'+(S.meta?sxE(S.meta.store||""):"")+'</small><h2>خطة السوشيال</h2></div><div class="sx-acts">';
-  if(S.months.length)h+='<select id="sxMon" aria-label="الشهر">'+(S.months.indexOf(S.month)<0?'<option value="'+S.month+'">'+mlabel(S.month)+'</option>':'')+S.months.map(function(k){return '<option value="'+k+'"'+(k===S.month?" selected":"")+'>'+mlabel(k)+(k===S.cur?" (الحالي)":k<S.cur?" (أرشيف)":"")+'</option>'}).join("")+'</select>';
-  if(ST&&ST.soc)h+='<button type="button" class="sx-b" data-sx="out">خروج</button>';
-  h+='</div></div>';
-  if(SXL)h+='<p class="sub" style="margin:0">بيحمّل...</p>';
-  if(!S.has){h+='<div class="sx-c"><b>مفيش خطة متستوردة لـ '+mlabel(S.month)+'.</b>'+(sxCan("manage")?'<span class="sx-m">استورد ملف الخطة (JSON) وملف المهام (CSV) من تحت.</span>':'<span class="sx-m">أول ما عبد السلام يستورد الخطة هتظهر هنا.</span>')+'</div>'+(sxCan("manage")?sxImportBox():"");B.innerHTML=h;return}
-  if(S.closed)h+='<div class="sx-lock">🔒 '+mlabel(S.month)+' اتقفل وبقى في الأرشيف: قراية بس للكل.'+(sxCan("manage")?' «الدروس» بس اللي تتكتب.':'')+'</div>';
-  var tabs=[["plan","الخطة الكاملة"]];sxWho().forEach(function(w){tabs.push(["w:"+w,"حاجات "+w])});tabs.push(["arch","الأرشيف"]);
-  if(!tabs.some(function(t){return t[0]===SXT}))SXT="plan";
-  h+='<div class="sx-tabs" role="group" aria-label="أقسام خطة السوشيال">'+tabs.map(function(t){return '<button type="button" data-sx="tab" data-v="'+sxE(t[0])+'" aria-pressed="'+(SXT===t[0])+'">'+sxE(t[1])+'</button>'}).join("")+'</div>';
-  if(SXT==="plan")h+=sxPlan();else if(SXT==="arch")h+=sxArch();else h+=sxTasks(SXT.slice(2));
-  B.innerHTML=h}
-
-function sxPlan(){var subs=[["cal","التقويم"],["posts","الريلز والبوستات"],["st","الستوري"],["copy","الكتابة"],["offers","العروض والأسعار"],["ads","الإعلانات"]];
-  var h='<div class="sx-tabs sub" role="group" aria-label="أجزاء الخطة">'+subs.map(function(s){return '<button type="button" data-sx="sub" data-v="'+s[0]+'" aria-pressed="'+(SXS===s[0])+'">'+s[1]+'</button>'}).join("")+'</div>';
-  if(SXS==="cal")h+=sxCal();if(SXS==="posts")h+=sxPosts();if(SXS==="st")h+=sxStories();
-  if(SXS==="copy")h+=sxBlock("copy","الكتابة",sxCan("edit"));if(SXS==="offers")h+=sxOffers();if(SXS==="ads")h+=sxBlock("ads","الإعلانات",sxCan("editAds"));
-  if(sxCan("manage")&&SX.log&&SX.log.length)h+='<div class="sx-c"><b>آخر التعديلات</b>'+SX.log.slice(0,6).map(function(l){return '<div class="sx-m"><b style="color:var(--ink)">'+sxE(l.who)+'</b> · '+sxE(l.at)+' · '+sxE(l.what)+(l.from||l.to?'<div>من «'+sxE(String(l.from).slice(0,80))+'» ← «'+sxE(String(l.to).slice(0,80))+'»</div>':'')+'</div>'}).join("")+'<span class="sx-m">كل تعديل متسجل في شيت «سجل_التعديلات».</span></div>';
-  if(sxCan("manage"))h+=sxImportBox();
-  return h}
-function sxCal(){var S=SX,cal=S.calendar||[];if(!cal.length)return '<p class="sub">مفيش تقويم.</p>';
-  if(!SXDAY||!cal.some(function(c){return c.date===SXDAY}))SXDAY=cal.some(function(c){return c.date===S.today})?S.today:cal[0].date;
-  var h='<div class="sx-c"><div class="sx-row"><b>'+mlabel(S.month)+(S.meta&&S.meta.title?' · '+sxE(S.meta.title.split("·")[0].trim()):'')+'</b>'+sxChip("برتقاني = عرض","warn")+'</div><div class="sx-cal">';
-  ["سبت","حد","اتنين","تلات","أربع","خميس","جمعة"].forEach(function(x){h+='<div class="dh">'+x+'</div>'});
-  var off=(new Date(cal[0].date+"T12:00:00").getDay()+1)%7;for(var i=0;i<off;i++)h+='<div></div>';
-  cal.forEach(function(c){h+='<button type="button" data-sx="day" data-v="'+c.date+'" class="'+(c.offer?"off ":"")+(c.date===S.today?"today ":"")+(c.date===SXDAY?"sel":"")+'" aria-label="'+sxD(c.date)+': '+sxE(c.post_title)+'"><b>'+sxD(c.date)+'</b><span>'+sxE(c.post_title)+'</span></button>'});
-  h+='</div></div>';
-  var c=cal.filter(function(x){return x.date===SXDAY})[0],p=(S.posts||[]).filter(function(x){return x.date===SXDAY})[0],st=(S.stories||[]).filter(function(x){return x.date===SXDAY}),tk=(S.tasks||[]).filter(function(x){return x.date===SXDAY});
-  h+='<div class="sx-c hl"><div class="sx-row"><b>'+sxE(c.day||sxWdOf(c.date))+' '+sxD(c.date)+' '+mlabel(S.month).split(" ")[0]+'</b>'+(c.offer?sxChip(c.offer.replace(/^\s*·\s*/,""),"warn"):"")+'</div><dl class="sx-kv"><dt>بوست اليوم</dt><dd><b>'+sxE(c.post_title)+'</b>'+(p?' '+sxSt(p.status):'')+'</dd>';
-  if(p)h+='<dt>النشر</dt><dd>'+sxE(p.publish_time)+(p.tiktok_time?' · تيك توك '+sxE(p.tiktok_time):'')+'</dd>';
-  h+='<dt>الستوري</dt><dd>'+st.length+'</dd><dt>المهام</dt><dd>'+sxWho().map(function(w){var a=tk.filter(function(t){return t.assignee===w});return sxE(w)+' '+a.filter(function(t){return t.status==="تم"}).length+'/'+a.length}).join(" · ")+'</dd></dl>';
-  h+='<div class="sx-acts">'+(p?'<button type="button" class="sx-b y" data-sx="openpost" data-v="'+p.date+'">افتح البوست</button>':'')+'<button type="button" class="sx-b" data-sx="openst" data-v="'+c.date+'">الستوري</button></div></div>';
-  return h}
-function sxPosts(){var S=SX,h='';
-  (S.posts||[]).forEach(function(p){var open=SXOPEN[p._r]!=null?SXOPEN[p._r]:p.date===(SXDAY||S.today);
-    h+='<div class="sx-c'+(p.date===S.today?" hl":"")+'"><button type="button" data-sx="toggle" data-v="'+p._r+'" style="all:unset;cursor:pointer;display:block" aria-expanded="'+open+'"><div class="sx-row"><div><span class="sx-m">'+sxE(sxWdOf(p.date))+' '+sxD(p.date)+' · '+sxE(p.type)+(p.length?' · '+sxE(p.length):'')+'</span><div class="sx-t">'+sxE(p.title)+'</div></div>'+sxSt(p.status)+'</div></button>';
-    if(open){
-      if(SXED==="p"+p._r)h+=sxForm("post",p._r,[["title","العنوان",p.title],["cast","الممثلين",p.cast],["publish_time","ميعاد النشر",p.publish_time],["tiktok_time","ميعاد تيك توك",p.tiktok_time],["end_card","كارت النهاية",p.end_card,1],["caption","الكابشن",p.caption,1],["ad_use","للإعلانات",p.ad_use]]);
-      else{
-        h+='<dl class="sx-kv"><dt>النشر</dt><dd>'+sxE(p.publish_time)+(p.tiktok_time?' · تيك توك '+sxE(p.tiktok_time):'')+'</dd>'+(p.series?'<dt>السلسلة</dt><dd>'+sxE(p.series)+'</dd>':'')+(p.cast?'<dt>الممثلين</dt><dd>'+sxE(p.cast)+'</dd>':'')+(p.ad_use?'<dt>للإعلانات</dt><dd>'+sxE(p.ad_use)+'</dd>':'')+(p.link?'<dt>اللينك</dt><dd><a href="'+sxE(p.link)+'" target="_blank" rel="noopener">افتح البوست</a></dd>':'')+'</dl>';
-        if(p.shots&&p.shots.length)h+='<div style="display:grid;gap:6px">'+p.shots.map(function(s){return '<div class="sx-shot"><b>'+sxE(s[0])+'</b><span>'+sxE(s[1])+'</span></div>'}).join("")+'</div>';
-        if(p.end_card)h+='<div class="sx-pre">'+sxE(p.end_card)+'</div>';
-        h+='<div class="sx-row"><b>الكابشن</b><div class="sx-acts">'+sxCopyB(p.caption)+(sxCan("edit")?'<button type="button" class="sx-b" data-sx="edit" data-v="p'+p._r+'">✏️ تعديل</button>':'')+'</div></div><div class="sx-pre">'+sxE(p.caption)+'</div>'}}
-    h+='</div>'});
-  return h||'<p class="sub">مفيش بوستات.</p>'}
-function sxStories(){var S=SX,days=[];(S.stories||[]).forEach(function(s){if(days.indexOf(s.date)<0)days.push(s.date)});
-  if(!days.length)return '<p class="sub">مفيش ستوري.</p>';
-  if(!SXSD||days.indexOf(SXSD)<0)SXSD=days.indexOf(S.today)>=0?S.today:days[0];
-  var i=days.indexOf(SXSD),h='<div class="sx-c"><div class="sx-row"><button type="button" class="sx-b" data-sx="sday" data-v="'+(days[i-1]||"")+'"'+(i>0?"":" disabled")+' aria-label="اليوم اللي قبله">→</button><b>ستوري '+sxE(sxWdOf(SXSD))+' '+sxD(SXSD)+'</b><button type="button" class="sx-b" data-sx="sday" data-v="'+(days[i+1]||"")+'"'+(i<days.length-1?"":" disabled")+' aria-label="اليوم اللي بعده">←</button></div>';
-  S.stories.filter(function(s){return s.date===SXSD}).forEach(function(s){
-    if(SXED==="s"+s._r){h+='<div class="sx-c">'+sxForm("story",s._r,[["time","الوقت",s.time],["title","العنوان",s.title],["content","المحتوى",s.content,1],["who","مين",s.who]])+'</div>';return}
-    h+='<div class="sx-c'+(s.status==="تم"?" done":"")+'" style="background:var(--bg,#0b0b0b)"><div class="sx-row"><span class="sx-t">'+sxE(s.title)+'</span>'+sxChip(s.time,"")+'</div><div style="font-size:.86rem">'+sxE(s.content)+'</div><div class="sx-meta"><span>👤 '+sxE(s.who)+'</span>'+sxSt(s.status)+'</div>'+(sxCan("edit")?'<div class="sx-acts"><button type="button" class="sx-b'+(s.status==="تم"?"":" y")+'" data-sx="stdone" data-v="'+s._r+'" data-x="'+(s.status==="تم"?"لم يبدأ":"تم")+'">'+(s.status==="تم"?"رجّعها":"اتنشرت ✓")+'</button><button type="button" class="sx-b" data-sx="edit" data-v="s'+s._r+'">✏️ تعديل</button></div>':'')+'</div>'});
-  return h+'</div>'}
-function sxForm(kind,key,fields){return '<div class="sx-f" data-kind="'+kind+'" data-key="'+key+'">'+fields.map(function(f){return '<label>'+f[1]+(f[3]?'<textarea data-f="'+f[0]+'">'+sxE(f[2])+'</textarea>':'<input data-f="'+f[0]+'" value="'+sxE(f[2])+'">')+'</label>'}).join("")+'<div class="sx-acts"><button type="button" class="sx-b y" data-sx="save">احفظ</button><button type="button" class="sx-b" data-sx="cancel">إلغاء</button></div></div>'}
-// عرض وتعديل أي جزء (الكتابة / الإعلانات) من غير JSON: كل نص أو رقم ليه خانة
-function sxLeaf(v,path,ed){if(Array.isArray(v)){return v.map(function(x,i){return '<div style="display:grid;gap:4px;'+(typeof x==="object"&&x?"background:var(--bg,#0b0b0b);border-radius:10px;padding:8px":"")+'">'+sxLeaf(x,path.concat(i),ed)+'</div>'}).join("")}
-  if(v&&typeof v==="object"){return Object.keys(v).map(function(k){var lb=SXLBL[k]||k,x=v[k];if(x&&typeof x==="object")return '<div style="display:grid;gap:6px"><b style="font-size:.86rem">'+sxE(lb)+'</b>'+sxLeaf(x,path.concat(k),ed)+'</div>';return sxLeaf(x,path.concat(k),ed,lb)}).join("")}
-  var lb=arguments[3],ps=sxE(JSON.stringify(path)),num=typeof v==="number";
-  if(ed)return '<label class="sx-m" style="display:grid;gap:3px">'+(lb?sxE(lb):"")+(String(v).length>60?'<textarea data-p="'+ps+'"'+(num?' data-num="1"':'')+'>'+sxE(v)+'</textarea>':'<input data-p="'+ps+'"'+(num?' data-num="1" type="number"':'')+' value="'+sxE(v)+'">')+'</label>';
-  var t=num?sxN(v):String(v==null?"":v);return '<div class="sx-row" style="align-items:flex-start"><div style="font-size:.86rem;min-width:0;overflow-wrap:anywhere">'+(lb?'<span class="sx-m">'+sxE(lb)+': </span>':'')+sxE(t)+'</div>'+(!num&&t.length>20?sxCopyB(t):'')+'</div>'}
-function sxBlock(key,title,canEd){var v=SX[key];if(v==null)return '<p class="sub">مفيش '+title+' في الخطة دي.</p>';
-  var ed=SXED==="b"+key,h='';
-  if(key==="ads"&&!canEd)h+='<div class="sx-lock">🔒 قراية بس. عبد السلام بس اللي بيعدّل الإعلانات.</div>';
-  h+='<div class="sx-c"><div class="sx-row"><b>'+title+'</b>'+(canEd&&!ed?'<button type="button" class="sx-b" data-sx="edit" data-v="b'+key+'">✏️ تعديل</button>':'')+'</div>';
-  h+=ed?'<div class="sx-f" data-kind="block" data-key="'+key+'">'+sxLeaf(v,[],true)+'<div class="sx-acts"><button type="button" class="sx-b y" data-sx="save">احفظ</button><button type="button" class="sx-b" data-sx="cancel">إلغاء</button></div></div>':sxLeaf(v,[],false);
-  return h+'</div>'}
-function sxOffers(){var S=SX,h='';
-  if(S.offers){h+=sxBlock("offers","العروض",sxCan("edit"))}
-  if(S.prices&&S.prices.length){var ed=SXED==="bprices";
-    if(ed)h+=sxBlock("prices","الأسعار",true);
-    else h+='<div class="sx-c"><div class="sx-row"><b>الأسعار</b>'+(sxCan("edit")?'<button type="button" class="sx-b" data-sx="edit" data-v="bprices">✏️ تعديل</button>':'')+'</div><div class="sx-tw"><table><thead><tr><th>المنتج</th><th>السعر</th><th>35%</th><th>2 و2</th><th>4 عليهم 6</th></tr></thead><tbody>'+S.prices.map(function(p){return '<tr><td>'+sxE(p.product)+'</td><td>'+sxN(p.price)+'</td><td><b>'+sxN(p.off35)+'</b></td><td>'+sxN(p.buy2get2)+'</td><td>'+sxN(p.buy4get6)+'</td></tr>'}).join("")+'</tbody></table></div><span class="sx-m">سعر القطعة بعد العرض، بالجنيه.</span></div>'}
-  return h}
-
-function sxStOf(t){return t.status||"لم يبدأ"}
-function sxLate(t){return sxStOf(t)==="لم يبدأ"&&!SX.closed&&(t.date<SX.today||(t.date===SX.today&&t.time&&t.time<SX.now))}
-function sxTasks(who){var S=SX,mine=(S.tasks||[]).filter(function(t){return t.assignee===who}),tab=SXTT[who]||"today";
-  var day=S.closed?null:S.today,today=mine.filter(function(t){return t.date===day}),done=today.filter(function(t){return sxStOf(t)==="تم"}).length;
-  var tom=day?new Date(new Date(day+"T12:00:00").getTime()+86400000).toISOString().slice(0,10):null;
-  var h='<div class="sx-c"><div class="sx-row"><b>حاجات '+sxE(who)+'</b>'+(day?'<b>خلص '+done+' من '+today.length+' النهارده</b>':'')+'</div>'+(day&&today.length?'<div class="sx-bar"><i style="width:'+Math.round(done/today.length*100)+'%"></i></div>':'');
-  if(sxCan("manage")&&!S.closed)h+='<div class="sx-acts"><button type="button" class="sx-b" data-sx="tnew" data-v="'+sxE(who)+'">+ مهمة جديدة لـ'+sxE(who)+'</button></div>';
-  if(SXED==="tnew:"+who)h+=sxTaskForm(null,who);
-  h+='</div>';
-  if(S.target&&sxNorm(who)!==sxNorm(S.owner)){var tg=S.target,p=tg.target?Math.min(100,Math.round(tg.sales/tg.target*100)):0;
-    h+='<div class="sx-c hl"><div class="sx-row"><b>تارجت '+sxE(who)+' · '+mlabel(S.month).split(" ")[0]+'</b>'+sxChip(p+"%","ok")+'</div><div class="sx-row"><b style="font-size:1.25rem">'+sxN(tg.sales)+' ج</b><span class="sx-m">من '+sxN(tg.target)+' ج · باقي '+sxN(Math.max(0,tg.target-tg.sales))+'</span></div><div class="sx-bar"><i style="width:'+p+'%"></i></div><span class="sx-m">من شيت التارجت، وبيتحدث لوحده من اليومية.</span></div>'}
-  mine.filter(function(t){return t.review_status==="محتاج تعديل"}).forEach(function(t){h+=sxTask(t,who,"ret")});
-  var late=mine.filter(function(t){return day&&t.date<day&&sxLate(t)});
-  if(late.length)h+='<b style="color:#FFB35C">متأخر ('+late.length+')</b>'+late.map(function(t){return sxTask(t,who,"late")}).join("");
-  var tb=day?[["today","النهارده"],["tom","بكرة"],["week","الأسبوع"],["all","الشهر كله"]]:[["all","الشهر كله"]];if(!day)tab="all";
-  h+='<div class="sx-tabs sub" role="group" aria-label="الوقت">'+tb.map(function(x){return '<button type="button" data-sx="tt" data-w="'+sxE(who)+'" data-v="'+x[0]+'" aria-pressed="'+(tab===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
-  var wk=day?new Date(new Date(day+"T12:00:00").getTime()+6*86400000).toISOString().slice(0,10):"";
-  var list=tab==="today"?today:tab==="tom"?mine.filter(function(t){return t.date===tom}):tab==="week"?mine.filter(function(t){return t.date>day&&t.date<=wk}):mine;
-  var last="",n=0;list.forEach(function(t){if(t.review_status==="محتاج تعديل"&&tab!=="all")return;if((tab==="week"||tab==="all")&&t.date!==last){last=t.date;h+='<small class="sub">'+sxE(t.day||sxWdOf(t.date))+' '+sxD(t.date)+'</small>'}n++;h+=sxTask(t,who,sxLate(t)?"late":"")});
-  if(!n)h+='<p class="sub">مفيش مهام هنا.</p>';
-  return h}
-function sxTask(t,who,kind){var S=SX,s=sxStOf(t);
-  if(SXED==="t"+t.id)return '<div class="sx-c">'+sxTaskForm(t,who)+'</div>';
-  var h='<div class="sx-c '+(kind||"")+(s==="تم"&&kind!=="ret"?" done":"")+'"><div class="sx-row"><span class="sx-t">'+sxE(t.task)+'</span>'+sxChip(t.time||"طول اليوم","")+'</div>';
-  if(t.details)h+='<div class="sx-m">'+sxE(t.details)+'</div>';
-  h+='<div class="sx-meta"><span>'+sxE(t.category)+'</span>'+(t.date!==S.today?'<span>· '+sxD(t.date)+'</span>':'')+sxSt(s)+(s==="تم"&&t.done_at?'<span>· '+sxE(String(t.done_at).slice(5))+'</span>':'')+(t.link?'<a href="'+sxE(t.link)+'" target="_blank" rel="noopener" class="chip ok">اللينك</a>':'');
-  if(t.needs_review==="آه"&&s==="تم")h+=sxChip(t.review_status||"مستني مراجعة",t.review_status==="اتوافق"?"ok":t.review_status==="محتاج تعديل"?"bad":"warn");
-  h+='</div>';
-  if(kind==="ret")h+='<div style="font-size:.86rem"><b style="color:#FF8A80">رجعت من '+sxE(S.owner)+':</b> '+sxE(t.review_note)+'</div>';
-  if(kind==="late")h+='<div class="sx-m" style="color:#FFB35C">متأخرة'+(t.date<S.today?' من '+sxD(t.date):' عن ميعادها')+'</div>';
-  var me=sxMine(t)&&S.role!=="مشرف"&&!S.closed,a='';
-  if(me&&s!=="تم"){if(t.category==="نشر"&&S.role==="سوشيال")a+='<input type="url" id="sxl_'+t.id+'" placeholder="حط لينك البوست بعد النشر" aria-label="لينك البوست">';
-    a+='<div class="sx-acts"><button type="button" class="sx-b y" data-sx="done" data-v="'+t.id+'">تم ✓</button>'+(s!=="اتأجل"?'<button type="button" class="sx-b" data-sx="later" data-v="'+t.id+'">اتأجل</button>':'<button type="button" class="sx-b" data-sx="undo" data-v="'+t.id+'">رجّعها</button>')+'</div>'}
-  else if(me&&kind==="ret")a+='<div class="sx-acts"><button type="button" class="sx-b y" data-sx="resend" data-v="'+t.id+'">عدّلته، ابعته تاني للمراجعة</button></div>';
-  else if(me&&s==="تم"&&t.review_status!=="اتوافق")a+='<div class="sx-acts"><button type="button" class="sx-b" data-sx="undo" data-v="'+t.id+'">رجّعها (اتداست غلط)</button></div>';
-  if(sxCan("review")&&!sxMine(t)&&t.needs_review==="آه"&&s==="تم"&&t.review_status==="مستني مراجعة"){
-    if(SXRET===t.id)a+='<label class="sx-m" style="display:grid;gap:4px">الملاحظة (لازم تتكتب)<textarea id="sxr_'+t.id+'" style="min-height:60px"></textarea></label><div class="sx-acts"><button type="button" class="sx-b red" data-sx="retok" data-v="'+t.id+'">رجّعه بالملاحظة</button><button type="button" class="sx-b" data-sx="cancel">إلغاء</button></div>';
-    else a+='<div class="sx-acts"><button type="button" class="sx-b y" data-sx="ok" data-v="'+t.id+'">موافق ✓</button><button type="button" class="sx-b red" data-sx="ret" data-v="'+t.id+'">رجّعه بملاحظة</button></div>'}
-  if(sxCan("manage")&&!S.closed)a+='<div class="sx-acts"><button type="button" class="sx-b" data-sx="tedit" data-v="'+t.id+'">✏️ تعديل المهمة</button></div>';
-  return h+a+'</div>'}
-function sxTaskForm(t,who){t=t||{};var d=t.date||(SX.closed?SX.month+"-01":SX.today);
-  return '<div class="sx-f" data-kind="task" data-key="'+(t.id||"")+'"><label>لمين<input data-f="assignee" value="'+sxE(t.assignee||who)+'"></label><label>اليوم<input type="date" data-f="date" value="'+d+'" min="'+SX.month+'-01" max="'+SX.month+'-31"></label><label>الوقت (فاضي = طول اليوم)<input type="time" data-f="time" value="'+sxE(t.time||"")+'"></label><label>النوع<input data-f="category" value="'+sxE(t.category||"")+'" placeholder="نشر، ستوري، تصوير..."></label><label>المهمة<input data-f="task" value="'+sxE(t.task||"")+'"></label><label>التفاصيل<textarea data-f="details" style="min-height:60px">'+sxE(t.details||"")+'</textarea></label><label>محتاجة مراجعة؟<select data-f="needs_review"><option'+(t.needs_review==="آه"?"":" selected")+'>لا</option><option'+(t.needs_review==="آه"?" selected":"")+'>آه</option></select></label><div class="sx-acts"><button type="button" class="sx-b y" data-sx="save">احفظ</button><button type="button" class="sx-b" data-sx="cancel">إلغاء</button></div></div>'}
-
-function sxArch(){var S=SX,A=S.arch||{},ed=sxCan("manage"),op=!S.closed,h='';
-  h+='<div class="sx-c"><div class="sx-row"><b>'+mlabel(S.month)+'</b>'+sxChip(S.closed?"اتقفل":"شغال لحد آخر الشهر",S.closed?"":"warn")+'</div>'+(S.closed?'':'<span class="sx-m">أول الشهر الجاي بيتقفل لوحده ويفضل هنا، ومفيش حاجة بتتمسح.</span>');
-  Object.keys(S.sum||{}).forEach(function(w){var x=S.sum[w];h+='<b style="font-size:.88rem">'+sxE(w)+'</b><div class="sx-stat"><div><b>'+x.on+'</b><small>في ميعادها</small></div><div><b>'+x.late+'</b><small>اتأخرت</small></div><div><b>'+x.post+'</b><small>اتأجلت</small></div></div>'});
-  h+='</div>';
-  var pub=(S.posts||[]).filter(function(p){return p.status==="تم"||p.link||p.date<S.today});
-  var res=function(p){try{return JSON.parse(A["res:"+p.date]||"{}")}catch(e){return {}}};
-  var rk=pub.map(function(p){return {p:p,r:res(p)}}).filter(function(x){return Number(x.r.views)>0}).sort(function(a,b){return b.r.views-a.r.views});
-  h+='<div class="sx-c"><b>البوستات اللي اتنشرت</b><div class="sx-tw"><table><thead><tr><th>اليوم</th><th>البوست</th><th>المشاهدات</th><th>قلبوا بدري %</th></tr></thead><tbody>'+pub.map(function(p){var r=res(p),dis=ed&&op?"":" disabled";return '<tr><td>'+sxD(p.date)+'</td><td>'+(p.link?'<a href="'+sxE(p.link)+'" target="_blank" rel="noopener">'+sxE(p.title)+'</a>':sxE(p.title))+'</td><td><input type="number" min="0" data-ar="res:'+p.date+'" data-k="views" value="'+sxE(r.views||"")+'" aria-label="مشاهدات '+sxE(p.title)+'" style="min-width:80px"'+dis+'></td><td><input type="number" min="0" max="100" data-ar="res:'+p.date+'" data-k="early" value="'+sxE(r.early||"")+'" aria-label="نسبة اللي قلبوا بدري" style="min-width:60px"'+dis+'></td></tr>'}).join("")+'</tbody></table></div>';
-  if(rk.length>=2)h+='<div class="sx-m"><b style="color:var(--ink)">أحسن 3:</b> '+rk.slice(0,3).map(function(x){return sxE(x.p.title)+' ('+sxN(x.r.views)+')'}).join("، ")+'</div><div class="sx-m"><b style="color:var(--ink)">أضعف 3:</b> '+rk.slice(-3).reverse().map(function(x){return sxE(x.p.title)+' ('+sxN(x.r.views)+')'}).join("، ")+'</div>';
-  else h+='<span class="sx-m">أحسن 3 وأضعف 3 بيظهروا لما المشاهدات تتكتب.</span>';
-  h+='</div>';
-  if(S.ads&&S.ads.weekly){h+='<div class="sx-c"><b>نتايج الإعلانات</b><div class="sx-tw"><table><thead><tr><th>الأسبوع</th><th>الصرف</th><th>الرسايل</th><th>تكلفة الرسالة</th></tr></thead><tbody>'+S.ads.weekly.map(function(w,i){var v={};try{v=JSON.parse(A["ads:"+i]||"{}")}catch(e){}var dis=ed&&op?"":" disabled";return '<tr><td>'+sxE(w.week)+'</td><td><input type="number" min="0" data-ar="ads:'+i+'" data-k="spend" value="'+sxE(v.spend||"")+'" aria-label="صرف '+sxE(w.week)+'" style="min-width:80px"'+dis+'></td><td><input type="number" min="0" data-ar="ads:'+i+'" data-k="msgs" value="'+sxE(v.msgs||"")+'" aria-label="رسايل '+sxE(w.week)+'" style="min-width:70px"'+dis+'></td><td>'+(v.spend&&v.msgs?(v.spend/v.msgs).toFixed(1)+' ج':'—')+'</td></tr>'}).join("")+'</tbody></table></div></div>'}
-  if(sxCan("money"))h+='<div class="sx-c"><label class="sx-m" style="display:grid;gap:4px"><b style="color:var(--ink)">مبيعات الشهر</b><input type="number" min="0" data-ar="sales" value="'+sxE(A.sales||"")+'" placeholder="'+(ed?"رقم مبيعات الشهر بالجنيه":"لسه ماتكتبش")+'"'+(ed&&op?"":" disabled")+'></label></div>';
-  h+='<div class="sx-c"><b>الدروس</b>'+(ed?'<textarea id="sxLes" placeholder="مثلاً: الكوميدي جاب 6 أضعاف المنتج">'+sxE(A.lessons||"")+'</textarea><div class="sx-acts"><button type="button" class="sx-b y" data-sx="les">احفظ الدروس</button></div>':'<div class="sx-pre">'+(A.lessons?sxE(A.lessons):'<span class="sx-m">لسه ماتكتبش.</span>')+'</div>')+'</div>';
-  if(S.role!=="سوشيال"){h+='<div class="sx-c"><b>قارن شهرين</b>';var others=S.months.filter(function(k){return k!==S.month});
-    if(!others.length)h+='<span class="sx-m">المقارنة بتشتغل لما يبقى فيه شهرين في الأرشيف.</span>';
-    else{h+='<div class="sx-acts"><select id="sxCmpM" aria-label="الشهر التاني">'+others.map(function(k){return '<option value="'+k+'">'+mlabel(k)+'</option>'}).join("")+'</select><button type="button" class="sx-b" data-sx="cmp">قارن</button></div>';if(SXCMP&&SXCMP.a===S.month)h+=sxCmpView()}
-    h+='</div>'}
-  if(ed)h+='<div class="sx-c"><b>انسخ كقالب للشهر الجديد</b><span class="sx-m">بيعمل خطة شهر جديد من الشهر ده: نفس البوستات والستوري والمهام على نفس أيام الشهر، والحالات فاضية.</span><div class="sx-acts"><input type="month" id="sxTpl" aria-label="الشهر الجديد" style="width:auto"><button type="button" class="sx-b y" data-sx="tpl">انسخ</button></div></div>';
-  return h}
-function sxSum(D){var o={on:0,late:0,post:0};Object.keys(D.sum||{}).forEach(function(w){o.on+=D.sum[w].on;o.late+=D.sum[w].late;o.post+=D.sum[w].post});var sp=0,ms=0;(D.ads&&D.ads.weekly||[]).forEach(function(w,i){var v={};try{v=JSON.parse((D.arch||{})["ads:"+i]||"{}")}catch(e){}sp+=Number(v.spend)||0;ms+=Number(v.msgs)||0});o.cpm=ms?(sp/ms).toFixed(1)+" ج":"—";o.sales=(D.arch||{}).sales?sxN(D.arch.sales)+" ج":"—";return o}
-function sxCmpView(){var a=sxSum(SX),b=sxSum(SXCMP.d),r=function(l,x,y){return '<tr><td>'+l+'</td><td>'+x+'</td><td>'+y+'</td></tr>'};
-  return '<div class="sx-tw"><table><thead><tr><th></th><th>'+mlabel(SX.month)+'</th><th>'+mlabel(SXCMP.d.month)+'</th></tr></thead><tbody>'+r("مهام في ميعادها",a.on,b.on)+r("اتأخرت",a.late,b.late)+r("اتأجلت",a.post,b.post)+r("تكلفة الرسالة",a.cpm,b.cpm)+r("المبيعات",a.sales,b.sales)+'</tbody></table></div>'}
-function sxImportBox(){return '<details class="sx-c"><summary style="cursor:pointer;font-weight:600">استيراد خطة شهر جديد</summary><div class="sx-f"><span class="sx-m">ملف الخطة (JSON) وملف المهام (CSV) لنفس الشهر. الشهور القديمة مش بتتمسح. أي «محمد» في الملفات بيتكتب «مجاهد».</span><label>ملف الخطة (JSON)<input type="file" id="sxJ" accept=".json,application/json"></label><label>ملف المهام (CSV)<input type="file" id="sxC" accept=".csv,text/csv"></label><div class="sx-acts"><button type="button" class="sx-b y" data-sx="imp">استورد</button></div></div></details>'}
-function sxRead(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=no;r.readAsText(f,"utf-8")})}
-
-$("sxBox").addEventListener("click",function(e){var b=e.target.closest("[data-sx]");if(!b||b.tagName==="SELECT")return;var a=b.getAttribute("data-sx"),v=b.getAttribute("data-v"),M=SX&&SX.month;
-  if(a==="tab"){SXT=v;SXED=null;SXRET=null;sxRender();return}
-  if(a==="sub"){SXS=v;SXED=null;sxRender();return}
-  if(a==="day"){SXDAY=v;sxRender();return}
-  if(a==="openpost"){SXS="posts";SXDAY=v;SXOPEN={};sxRender();return}
-  if(a==="openst"){SXS="st";SXSD=v;sxRender();return}
-  if(a==="sday"){if(v){SXSD=v;sxRender()}return}
-  if(a==="toggle"){var p=(SX.posts||[]).filter(function(x){return String(x._r)===v})[0];var cur=SXOPEN[v]!=null?SXOPEN[v]:(p&&p.date===(SXDAY||SX.today));SXOPEN[v]=!cur;sxRender();return}
-  if(a==="tt"){SXTT[b.getAttribute("data-w")]=v;sxRender();return}
-  if(a==="copy"){var t=v,ok=function(){show("اتنسخ ✓",true)},fb=function(){var x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy")}catch(er){}x.remove();ok()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(er){fb()}return}
-  if(a==="edit"){SXED=v;if(v.charAt(0)==="p")SXOPEN[v.slice(1)]=true;sxRender();return}
-  if(a==="tedit"){SXED="t"+v;sxRender();return}
-  if(a==="tnew"){SXED="tnew:"+v;sxRender();return}
-  if(a==="cancel"){SXED=null;SXRET=null;sxRender();return}
-  if(a==="out"){$("logout").onclick();return}
-  if(a==="save"){var F=b.closest(".sx-f"),kind=F.getAttribute("data-kind"),key=F.getAttribute("data-key"),o={};
-    if(kind==="block"){var val=JSON.parse(JSON.stringify(SX[key]));Array.prototype.forEach.call(F.querySelectorAll("[data-p]"),function(i){var p=JSON.parse(i.getAttribute("data-p")),x=val;for(var k=0;k<p.length-1;k++)x=x[p[k]];x[p[p.length-1]]=i.getAttribute("data-num")?(Number(i.value)||0):i.value});
-      sxCall("socEdit",[M,"block",key,{value:val}],"اتحفظ ✓",function(){SXED=null});return}
-    Array.prototype.forEach.call(F.querySelectorAll("[data-f]"),function(i){o[i.getAttribute("data-f")]=i.value});
-    if(kind==="task"){sxCall("socTaskSave",[M,key||"",o],"اتحفظت المهمة ✓",function(){SXED=null});return}
-    sxCall("socEdit",[M,kind,key,o],"اتحفظ ✓",function(){SXED=null});return}
-  if(a==="stdone"){sxCall("socEdit",[M,"story",v,{status:b.getAttribute("data-x")}],b.getAttribute("data-x")==="تم"?"الستوري اتعلّمت ✓":"رجعت");return}
-  if(a==="done"){var li=$("sxl_"+v);if(li&&!/^https?:\/\//i.test(li.value.trim())){li.focus();show("حط لينك البوست الأول",false);return}var t2=(SX.tasks||[]).filter(function(x){return x.id===v})[0];
-    sxCall("socTask",[M,v,"done",li?li.value.trim():""],t2&&t2.needs_review==="آه"?"اتبعت لـ"+SX.owner+" يراجعه ✓":"تم ✓");return}
-  if(a==="later"){sxCall("socTask",[M,v,"later",""],"اتأجلت");return}
-  if(a==="undo"){sxCall("socTask",[M,v,"undo",""],"رجعت");return}
-  if(a==="resend"){sxCall("socTask",[M,v,"resend",""],"اتبعتت تاني للمراجعة ✓");return}
-  if(a==="ok"){sxCall("socTask",[M,v,"approve",""],"اتوافق ✓");return}
-  if(a==="ret"){SXRET=v;sxRender();var r=$("sxr_"+v);if(r)r.focus();return}
-  if(a==="retok"){var n=$("sxr_"+v).value.trim();if(!n){$("sxr_"+v).focus();show("اكتب الملاحظة الأول",false);return}sxCall("socTask",[M,v,"return",n],"رجعت بالملاحظة",function(){SXRET=null});return}
-  if(a==="les"){sxCall("socArch",[M,"lessons",$("sxLes").value],"الدروس اتحفظت ✓");return}
-  if(a==="cmp"){var m2=$("sxCmpM").value;google.script.run.withSuccessHandler(function(d){SXCMP={a:SX.month,d:d};sxRender()}).withFailureHandler(function(er){show((er&&er.message)||"حصلت مشكلة",false)}).socGet(ME.name,ME.pin,m2);return}
-  if(a==="tpl"){var to=$("sxTpl").value;if(!/^\d{4}-\d{2}$/.test(to)){show("اختار الشهر الجديد",false);return}sxCall("socCopyTemplate",[M,to],"اتعملت خطة "+mlabel(to)+" ✓");return}
-  if(a==="imp"){var fj=$("sxJ").files[0],fc=$("sxC").files[0];if(!fj||!fc){show("اختار الملفين الأول",false);return}
-    Promise.all([sxRead(fj),sxRead(fc)]).then(function(x){sxCall("socImport",[x[0],x[1]],"الخطة اتستوردت ✓")},function(){show("مش قادر أقرا الملفات",false)});return}
-});
-$("sxBox").addEventListener("change",function(e){var t=e.target;
-  if(t.id==="sxMon"){SXED=null;SXCMP=null;SX.month=t.value;sxLoad(t.value);return}
-  var k=t.getAttribute("data-ar");if(!k||!SX)return;
-  if(k==="sales"){sxCall("socArch",[SX.month,"sales",t.value],"اتحفظ ✓");return}
-  var cur={};try{cur=JSON.parse((SX.arch||{})[k]||"{}")}catch(er){}cur[t.getAttribute("data-k")]=t.value;sxCall("socArch",[SX.month,k,JSON.stringify(cur)],"اتحفظ ✓")});
-var _r5=render;render=function(){if(ST&&ST.soc){$("login").hidden=true;$("goBtn").disabled=BUSY;navUpd();sxAfter();return}_r5();sxAfter()};
 // شيفتاتي + طلب تغيير شيفت (الموظف)، وتوزيع الشيفتات + طلبات التغيير + موافقة الأوفر تايم (صاحب المحل)
 var PLALL=false,RTDAY=null,RTED={},RTSIG=null;
 function hm12(m){if(m==null)return"";m=m%1440;var h=Math.floor(m/60),x=m%60;return (h%12||12)+(x?":"+pad(x):"")+" "+(h<12?"ص":"م")}
 function wdS(w){return {"السبت":"السبت","الأحد":"الحد","الاثنين":"الاتنين","الثلاثاء":"التلات","الأربعاء":"الأربع","الخميس":"الخميس","الجمعة":"الجمعة"}[w]||w}
 function plDesc(d){if(d.off)return "إجازة";if(d.codes&&d.codes.length>1)return "لسه متحددش";return d.name}
-function plRender(){var B=$("plBox");if(!ST||ST.sup||ST.soc||!ST.plan){B.hidden=true;return}B.hidden=false;
+function plRender(){var B=$("plBox");if(!ST||ST.sup||!ST.plan){B.hidden=true;return}B.hidden=false;
   var P=ST.plan,L=$("plList");L.innerHTML="";
   (PLALL?P:P.slice(0,7)).forEach(function(d,i){var r=mk("div","mrow"),a=mk("span","",(d.date===ST.date?"النهارده":wdS(d.wd)));a.appendChild(mk("small",""," "+dm(d.date)));
     var tt=d.date===ST.date&&ST.today&&ST.today.in&&ST.today.shiftName;
@@ -1045,7 +833,7 @@ $("srOpen").onclick=function(){$("srForm").hidden=!$("srForm").hidden;render()};
 $("srSend").onclick=function(){var dt=$("srDate").value,c=$("srCode").value,w=$("srWhy").value.trim();if(!dt||!c){show("اختار اليوم والشيفت",false);return}if(!w){show("اكتب السبب",false);return}
   call("requestShift",[ME.name,ME.pin,dt,c,w],function(st){setST(st);$("srWhy").value="";$("srForm").hidden=true;show("اتبعت طلب تغيير الشيفت ✓ الرد هيظهرلك هنا",true)})};
 function acts(D,list){var ac=mk("div","acts");list.forEach(function(o){var b=mk("button",o[1],o[0]);b.type="button";b.disabled=BUSY;b.onclick=o[2];ac.appendChild(b)});D.appendChild(ac)}
-function ownRender(){var A=ST&&!ST.sup&&!ST.soc&&ST.admin;$("accRota").hidden=!(A&&A.isOwner&&A.rota);
+function ownRender(){var A=ST&&!ST.sup&&ST.admin;$("accRota").hidden=!(A&&A.isOwner&&A.rota);
   var S=$("adSr"),O=$("adOt");S.innerHTML="";O.innerHTML="";if(!A||!A.isOwner)return;
   (A.shReqs||[]).forEach(function(x){var d=mk("div","req"),t=mk("div");t.appendChild(mk("b","",x.name));t.appendChild(mk("small","sub"," · "+wdS(x.wd)+" "+dm(x.date)));d.appendChild(t);
     d.appendChild(mk("div","","عاوز «"+x.to+"» بدل «"+x.from+"»"));if(x.reason)d.appendChild(mk("small","sub","«"+x.reason+"»"));

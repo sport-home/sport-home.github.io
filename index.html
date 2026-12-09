@@ -14,7 +14,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app.css?v=1"></head><body>
+<link rel="stylesheet" href="app.css?v=2"></head><body>
 <div class="wrap">
   <div class="top"><h1 class="sr">حضور Sport Home</h1><svg class="lg" id="lgTop" viewBox="0 0 96.05 18.59" role="img" aria-label="بيت الرياضة الحديث Sport Home"></svg><div class="tag"><span>فرع المنصورة</span><b>الحضور والانصراف</b></div></div>
   <div id="msg" class="msg" hidden></div>
@@ -37,9 +37,8 @@
   <div class="card" id="supCard" hidden>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2 id="supHello"></h2><button class="link ib i-out" id="supOut" type="button">خروج</button></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p class="sub" style="margin:0">لوحة المشرف · <button class="link" id="supRef" type="button">تحديث</button></p><select id="sMonth" aria-label="الشهر" style="width:auto;min-height:38px;padding:6px 10px"></select></div>
-    <div class="seg" id="sTabs" style="grid-template-columns:repeat(3,1fr);font-size:.88rem"><button type="button" data-t="pay">القبض</button><button type="button" data-t="soc">السوشيال</button><button type="button" data-t="emp">الحضور</button><button type="button" data-t="today">النهارده</button><button type="button" data-t="nq" id="sNqTab" style="white-space:nowrap">نواقص</button><button type="button" data-t="sales">المبيعات</button><button type="button" data-t="pen">خصم</button></div>
+    <div class="seg" id="sTabs" style="grid-template-columns:repeat(3,1fr);font-size:.88rem"><button type="button" data-t="pay">القبض</button><button type="button" data-t="emp">الحضور</button><button type="button" data-t="today">النهارده</button><button type="button" data-t="nq" id="sNqTab" style="white-space:nowrap">نواقص</button><button type="button" data-t="sales">المبيعات</button><button type="button" data-t="pen">خصم</button></div>
     <div id="sT_pay" class="lst"><div id="sPaySum"></div><div class="lst" id="sPay"></div></div>
-    <div id="sT_soc" hidden></div>
     <div id="sT_nq" class="lst" hidden>
       <p class="sub" style="margin:0">النواقص اللي وافق عليها عبدالسلام. لما الحاجة تيجي دوس «اتجاب».</p>
       <div class="lst" id="sNq"></div>
@@ -158,7 +157,6 @@
     </div></details>
   </div>
 
-  <div class="card" id="sxCard" data-pg="soc" hidden><div id="sxBox"></div></div>
 
   <div class="card" id="adCard" data-pg="admin" hidden>
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>صفحة المدير</h2><button class="link" id="adRef" type="button">تحديث</button></div>
@@ -368,7 +366,7 @@
 
   <p class="sub center" data-pg="month">سماح ربع ساعة في الحضور · بعدها خصم 2 س · نص ساعة 3 س · ساعة نص يوم · سماح ربع ساعة في الانصراف · الأوفر تايم × 2 (بعد الشيفت، وقبله لو جيت بدري نص ساعة أو أكتر)</p>
 </div>
-<nav id="nav" class="nav" hidden><button type="button" data-t="home"><i class="i i-punch"></i><span>الرئيسية</span></button><button type="button" data-t="month"><i class="i i-cal"></i><span>شهري</span></button><button type="button" data-t="tgt"><i class="i i-target"></i><span>التارجت</span></button><button type="button" data-t="money"><i class="i i-wallet"></i><span>فلوسي</span></button><button type="button" data-t="soc"><i class="i i-cal"></i><span>السوشيال</span><b id="sxBadge" class="badge" hidden></b></button><button type="button" data-t="admin"><i class="i i-grid"></i><span>الإدارة</span><b id="navBadge" class="badge" hidden></b></button></nav>
+<nav id="nav" class="nav" hidden><button type="button" data-t="home"><i class="i i-punch"></i><span>الرئيسية</span></button><button type="button" data-t="month"><i class="i i-cal"></i><span>شهري</span></button><button type="button" data-t="tgt"><i class="i i-target"></i><span>التارجت</span></button><button type="button" data-t="money"><i class="i i-wallet"></i><span>فلوسي</span></button><button type="button" data-t="admin"><i class="i i-grid"></i><span>الإدارة</span><b id="navBadge" class="badge" hidden></b></button></nav>
 <div id="slipBox" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9;overflow:auto;padding:16px">
   <div style="max-width:480px;margin:0 auto;display:grid;gap:10px">
     <img id="slipImg" alt="قسيمة المرتب" style="width:100%;border-radius:10px;background:#fff">
@@ -376,5 +374,5 @@
     <div class="two"><button class="btn" id="slipSave" type="button">حفظ / مشاركة</button><button class="btn ghost" id="slipClose" type="button">قفل</button></div>
   </div>
 </div>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body></html>
