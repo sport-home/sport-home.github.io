@@ -200,9 +200,9 @@ $("logout").onclick=function(){ME=null;STALE=false;try{localStorage.removeItem("
 function nowM(){var n=new Date();return n.getHours()*60+n.getMinutes()}
 function offHrs(s){if(s.st==null||s.en==null)return false;var m=nowM(),since=(m-s.st+1440)%1440,len=((s.en-s.st+1440)%1440)||1440,until=(s.st-m+1440)%1440;return !(since<len||until<=120)}
 function nextSt(){var m=nowM(),b=null;ST.shifts.forEach(function(s){if(s.st==null)return;var u=(s.st-m+1440)%1440;if(!b||u<b.u)b={u:u,st:s.st}});return b?clock12(pad(Math.floor(b.st/60))+":"+pad(b.st%60)):""}
-function doIn(sure){withLoc(function(l){call("punch",[ME.name,ME.pin,"in",PICK,l,sure],function(st){setST(st);show("تم تسجيل الحضور ✓ الساعة "+clock12(st.today.in),true)},function(e){var mm=/OFF_HOURS:(.*)/.exec((e&&e.message)||"");if(!mm)return false;if(confirm(mm[1]+" متأكد إنك عاوز تمضي حضور دلوقتي؟"))doIn(true);else show("متسجلش حضور",true);return true})})}
+function doIn(sure){withLoc(function(l){fastPunch("in",l,sure,function(){call("punch",[ME.name,ME.pin,"in",PICK,l,sure],function(st){setST(st);show("تم تسجيل الحضور ✓ الساعة "+clock12(st.today.in),true)},function(e){var mm=/OFF_HOURS:(.*)/.exec((e&&e.message)||"");if(!mm)return false;if(confirm(mm[1]+" متأكد إنك عاوز تمضي حضور دلوقتي؟"))doIn(true);else show("متسجلش حضور",true);return true})})})}
 $("bIn").onclick=function(){doIn(false)};$("inAny").onclick=function(){doIn(false)};
-$("bOut").onclick=function(){withLoc(function(l){var go=function(sure){call("punch",[ME.name,ME.pin,"out",PICK,l,sure],function(st){setST(st);show("تم تسجيل الانصراف ✓",true)},function(e){var m=/EARLY_OUT:([0-9]+)/.exec((e&&e.message)||"");if(!m)return false;if(confirm("لسه فاضل "+hrs(+m[1]/60)+" ساعة على نهاية شيفتك. متأكد إنك ماشي دلوقتي؟ هيتسجل إنك مشيت بدري."))go(true);else show("متسجلش انصراف",true);return true})};go(false)})};
+$("bOut").onclick=function(){withLoc(function(l){var go=function(sure){call("punch",[ME.name,ME.pin,"out",PICK,l,sure],function(st){setST(st);show("تم تسجيل الانصراف ✓",true)},function(e){var m=/EARLY_OUT:([0-9]+)/.exec((e&&e.message)||"");if(!m)return false;if(confirm("لسه فاضل "+hrs(+m[1]/60)+" ساعة على نهاية شيفتك. متأكد إنك ماشي دلوقتي؟ هيتسجل إنك مشيت بدري."))go(true);else show("متسجلش انصراف",true);return true})};fastPunch("out",l,false,function(){go(false)})})};
 $("mSel").onchange=function(){var k=this.value;if(k===ST.date.slice(0,7)){VIEW=null;render();return}call("getMonth",[ME.name,ME.pin,k],function(x){VIEW=x})};
 $("exBtn").onclick=function(){var n=$("exNote").value.trim();if(!n){show("اكتب سبب الإذن",false);return}call("requestExcuse",[ME.name,ME.pin,n],function(st){setST(st);$("exNote").value="";show("اتبعت طلب الإذن ✓",true)})};
 var LOCR=null,EXO=false,TAB="home";
@@ -894,3 +894,39 @@ $("rtCopy").onclick=function(){var A=ST&&ST.admin;if(!A||!A.rota)return;var st0=
   call("adminCopyRota",[ME.name,ME.pin,st0],function(st){RTED={};setST(st);show("اتنسخ الأسبوع ✓",true)})};
 var _r6=render;render=function(){_r6();plRender();ownRender()};
 
+
+// الإمضاء السريع (الخطوة 4): الموبايل بيعمل نفس فحوص السيرفر، ويكتب الإمضاء في Supabase بساعة Supabase (مش ساعة الموبايل)
+// ويعرضه على طول، والسيرفر بيدخّله الشيت في الخلفية بنفس قواعد punch. أي حالة مش عادية (من غير لينك شخصي، امبارح مفتوح،
+// برة المحل، برة مواعيد الشيفت، مشي بدري، النت فاصل) بترجع للطريق القديم، والسيرفر هو اللي بيسأل ويرد
+var PP=[];try{PP=JSON.parse(localStorage.getItem("sh_pp")||"[]")}catch(e){}
+function ppSave(){try{localStorage.setItem("sh_pp",JSON.stringify(PP))}catch(e){}}
+function cairoAt(ms){var d=new Date(ms),o={timeZone:"Africa/Cairo"};
+  return {date:d.toLocaleDateString("en-CA",o),hm:d.toLocaleTimeString("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})}}
+function geoM(a,b){var R=6371000,r=Math.PI/180,dA=(b.lat-a.lat)*r,dO=(b.lng-a.lng)*r,h=Math.pow(Math.sin(dA/2),2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.pow(Math.sin(dO/2),2);return 2*R*Math.asin(Math.sqrt(h))}
+function fastPunch(kind,l,sure,slow){var p=String(ME&&ME.pin||""),T=ST&&ST.today,S=ST&&ST.shifts||[];
+  if(sure||p.indexOf("tk:")!==0||!window.fetch||!ST||ST.sup||ST.openYesterday||!S.length)return slow();
+  if(kind==="in"?(T&&T.in):!(T&&T.in&&!T.out))return slow();
+  var sp=ST.shopPt;if(sp){if(!l||!sp.radius||geoM(sp,l)>sp.radius+Math.min(Math.max(+l.acc||0,0),50))return slow()}
+  var code=kind==="in"?PICK:T.shift,sh=S.filter(function(s){return s.code===code})[0]||(kind==="in"?S[0]:null);
+  if(!sh||sh.st==null||sh.en==null)return slow();
+  if(kind==="in"&&offHrs(sh))return slow();
+  if(kind==="out"){var en=sh.en<=sh.st?sh.en+1440:sh.en,m=nowM();if(m<sh.st-120)m+=1440;if(en-m>15)return slow()}
+  var done=false,tm=setTimeout(function(){if(!done){done=true;slow()}},6000);
+  fetch(SB_URL+"/rest/v1/rpc/add_punch",{method:"POST",headers:{apikey:SB_PUB,"Content-Type":"application/json"},
+    body:JSON.stringify({p_name:ME.name,p_token:p.slice(3),p_kind:kind,p_shift:sh.code,p_loc:l?{lat:l.lat,lng:l.lng,acc:l.acc}:null})})
+   .then(function(r){return r.ok?r.json():null}).then(function(r){if(done)return;done=true;clearTimeout(tm);
+     if(!r||!r.id)return slow();var c=cairoAt(+r.at);OPSEQ++;
+     PP=PP.filter(function(x){return x.id!==r.id});PP.push({id:r.id,who:ME.name,kind:kind,date:c.date,hm:c.hm,shift:sh.code,shiftName:sh.name,ms:Date.now()});ppSave();render();
+     show(kind==="in"?"تم تسجيل الحضور ✓ الساعة "+clock12(c.hm):"تم تسجيل الانصراف ✓",true);
+     // السيرفر يدخّله الشيت دلوقتي. لو اترفض (مثلاً متسجل قبل كده) بنشيله ونقول السبب، ولو النت فصل بيستنى sbTick
+     var who=ME.name,q=OPSEQ;google.script.run.withSuccessHandler(function(st){if(ME&&ME.name===who&&OPSEQ===q&&st){setST(st);render()}})
+       .withFailureHandler(function(e){var m=(e&&e.message)||"";if(m.indexOf("PUNCH_REJ:")<0)return;PP=PP.filter(function(x){return x.id!==r.id});ppSave();
+         show("الإمضاء ماتسجلش: "+m.replace(/^.*PUNCH_REJ:/,""),false);if(ME&&ME.name===who)call("getStatus",[ME.name,ME.pin],function(st){setST(st)})}).applyPunches(ME.name,ME.pin)},
+     function(){if(done)return;done=true;clearTimeout(tm);slow()})}
+// الإمضاءات اللي لسه ماوصلتش الشيت بتفضل ظاهرة على الصفحة (لحد 20 دقيقة) لحد ما السيرفر يرجّعها
+function ppOverlay(){if(!ST||ST.sup||!ME||!PP.length)return;var t=Date.now(),n=PP.length;
+  PP=PP.filter(function(p){if(p.who!==ME.name||t-p.ms>20*60000||p.date!==ST.date)return p.who!==ME.name&&t-p.ms<=20*60000;var T=ST.today;
+    if(p.kind==="in"){if(T&&T.in&&!T._pp)return false;if(!T||!T.in)ST.today=T={date:p.date,shift:p.shift,shiftName:p.shiftName,in:p.hm,out:"",note:"",excuse:"",late:0,ded:0,ot2:0,net:0,early:0,earlyDec:"",otRaw:0,otDec:"",_pp:1};return true}
+    if(T&&T.out&&!T._ppo)return false;if(T&&T.in&&!T.out){T.out=p.hm;T._ppo=1}return true});
+  if(PP.length!==n)ppSave()}
+var _r7=render;render=function(){ppOverlay();_r7()};
