@@ -16,12 +16,17 @@ function save(){try{localStorage.setItem("sh_me",JSON.stringify(ME))}catch(e){}t
 function tok(){if(!ME||!ME.pin||String(ME.pin).indexOf("tk:")===0)return;var n=ME.name,p=ME.pin;
   google.script.run.withSuccessHandler(function(u){var k=/[?&]k=([^&#]+)/.exec(u||"");if(k&&ME&&ME.name===n&&ME.pin===p){ME.pin="tk:"+decodeURIComponent(k[1]);try{localStorage.setItem("sh_me",JSON.stringify(ME))}catch(e){}}}).withFailureHandler(function(){}).getMyLink(n,p)}
 function load(){try{return JSON.parse(localStorage.getItem("sh_me")||"null")}catch(e){return null}}
-var BGCALL={adminDecide:1,adminLeave:1,adminShortage:1,adminAdvance:1,requestExcuse:1,requestShortage:1,requestLeave:1,requestAdvance:1,supPay:1,supSetSales:1,supShortageDone:1,supAddPenalty:1,adminAdd:1,adminAddLeave:1,adminSetFri:1},BGQ=[],BGRUN=false;
-function bgCall(fn,args,ok,fail){var key=fn+JSON.stringify(args);if(BGQ.some(function(j){return j.key===key}))return;BGQ.push({key:key,fn:fn,args:args,ok:ok,fail:fail});show("بيتحفظ... كمّل شغلك عادي",true);bgNext()}
+var BGCALL={adminShiftReq:1,adminDecide:1,adminLeave:1,adminShortage:1,adminAdvance:1,requestExcuse:1,requestShortage:1,requestLeave:1,requestAdvance:1,supPay:1,supSetSales:1,supShortageDone:1,supAddPenalty:1,adminAdd:1,adminAddLeave:1,adminSetFri:1},BGQ=[],BGRUN=false;
+function bgCall(fn,args,ok,fail){var key=fn+JSON.stringify(args);if(BGQ.some(function(j){return j.key===key}))return;BGQ.push({key:key,fn:fn,args:args,ok:ok,fail:fail});drop(fn,args);show("بيتحفظ... كمّل شغلك عادي",true);render();bgNext()}
+// الطلب اللي اتدّاس عليه بيختفي من «محتاج ردك» على طول، والحفظ بيكمل في الخلفية. لو الحفظ فشل بنرجّع الصفحة من السيرفر
+var DROPL={adminLeave:"leaves",adminShortage:"nqReqs",adminAdvance:"advReqs",adminShiftReq:"shReqs"},DROPK={excuse:"excuses",early:"early",undoOut:"early",setOut:"forgot",ot:"ot"};
+function drop(fn,a){var A=ST&&ST.admin,k=fn==="adminDecide"?DROPK[a[5]]:DROPL[fn];if(!A||!k||!A[k])return;var rows=[].concat(a[2]);A[k]=A[k].filter(function(x){return rows.indexOf(x.row)<0})}
+function bgRefresh(){if(ME)google.script.run.withSuccessHandler(function(st){setST(st);render()}).withFailureHandler(function(){}).getStatus(ME.name,ME.pin)}
 function bgNext(){if(BGRUN||!BGQ.length)return;BGRUN=true;var j=BGQ[0];function done(){BGQ.shift();BGRUN=false;bgNext()}
-  var r=google.script.run.withSuccessHandler(function(x){MORESEQ++;try{j.ok(x);render()}finally{done()}}).withFailureHandler(function(e){try{if(!(j.fail&&j.fail(e)))show(((e&&e.message)||"حصلت مشكلة، جرّب تاني").replace(/^LOCKED:/,""),false);render()}finally{done()}});
+  var r=google.script.run.withSuccessHandler(function(x){MORESEQ++;try{j.ok(x);render()}finally{done()}}).withFailureHandler(function(e){try{if(!(j.fail&&j.fail(e)))show(((e&&e.message)||"حصلت مشكلة، جرّب تاني").replace(/^LOCKED:/,""),false);render()}finally{done();if(DROPL[j.fn]||j.fn==="adminDecide")bgRefresh()}});
   r[j.fn].apply(r,j.args)}
-function call(fn,args,ok,fail){if(BGCALL[fn])return bgCall(fn,args,ok,fail);
+var OPSEQ=0;
+function call(fn,args,ok,fail){OPSEQ++;if(BGCALL[fn])return bgCall(fn,args,ok,fail);
   BUSY=true;render();
   var r=google.script.run.withSuccessHandler(function(x){BUSY=false;ok(x);render()}).withFailureHandler(function(e){BUSY=false;if(fail&&fail(e)){render();return}show(((e&&e.message)||"حصلت مشكلة، جرّب تاني").replace(/^LOCKED:/,""),false);if(!ST)startLogin();render()});
   r[fn].apply(r,args);
@@ -165,7 +170,8 @@ var READY=false,LASTN=null,STALE=false,SNAP=null;
 var MORESEQ=0,MORE_KEYS=["month","money","months","target","rank","branchTarget","admin","nq","ly","sx","sxPend"];
 function setST(st){MORESEQ++;
   if(st&&st.core&&!st.sup){if(ST&&!ST.sup&&ST.name===st.name)MORE_KEYS.forEach(function(k){if(!(k in st)&&(k in ST))st[k]=ST[k]});ST=st;loadMore()}
-  else ST=st}
+  else ST=st;
+  BGQ.forEach(function(j){drop(j.fn,j.args)})}
 function loadMore(){if(!ME||!ST||ST.sup)return;var q=MORESEQ,nm=ST.name;
   google.script.run.withSuccessHandler(function(full){if(q!==MORESEQ||!ST||ST.name!==nm||!full)return;ST=full;render()}).withFailureHandler(function(){}).getMore(ME.name,ME.pin)}try{LASTN=localStorage.getItem("sh_last")}catch(e){}
 function saveLast(n){LASTN=n;try{localStorage.setItem("sh_last",n)}catch(e){}}
@@ -791,7 +797,10 @@ markSvg($("lgMark"));markSvg($("bootMark"));
     // آخر صفحة اتفتحت النهارده بتظهر على طول لحد ما الجديدة توصل
     try{var sn=JSON.parse(localStorage.getItem("sh_st")||"null"),t=new Date(),td=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
       if(sn&&sn.who===ME.name&&sn.st&&sn.st.date===td){ST=sn.st;SNAP=ST;STALE=true}}catch(e){}
-    call("getStatus",[ME.name,ME.pin],function(st){setST(st);STALE=false;saveLast(ME.name);tok()},function(e){if(STALE){STALE=false;ST=null;try{localStorage.removeItem("sh_st")}catch(x){}}return false})}
+    var gs=function(st){setST(st);STALE=false;saveLast(ME.name);tok()},gf=function(e){if(STALE){STALE=false;ST=null;try{localStorage.removeItem("sh_st")}catch(x){}}return false};
+    // لو الصفحة القديمة ظاهرة، التحديث بيحصل في الخلفية والزراير شغالة على طول. لو الموظف عمل حاجة قبل ما التحديث يوصل، نتجاهل التحديث القديم
+    if(STALE){var s0=OPSEQ;google.script.run.withSuccessHandler(function(st){if(OPSEQ!==s0){STALE=false;render();return}gs(st);render()}).withFailureHandler(function(e){if(OPSEQ!==s0){STALE=false;render();return}gf(e);show(((e&&e.message)||"حصلت مشكلة، جرّب تاني").replace(/^LOCKED:/,""),false);if(!ST)startLogin();render()}).getStatus(ME.name,ME.pin)}
+    else call("getStatus",[ME.name,ME.pin],gs,gf)}
   else{ME=SAVED;if(EMPS.length){READY=true;startLogin()}}
   google.script.run.withSuccessHandler(function(list){
     EMPS=list;try{localStorage.setItem("sh_emps",JSON.stringify(list))}catch(e){}
