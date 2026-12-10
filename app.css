@@ -346,3 +346,65 @@ label.phBtn{display:inline-block;color:var(--ink);cursor:pointer;margin-top:4px;
 
 
 .payHd{display:flex;justify-content:space-between;align-items:center;background:#FFDE17;color:#111;border-radius:16px;padding:12px 14px} .payHd small{display:block;color:#3d3300;font-size:.8rem} .payHd b{font-family:"Readex Pro",Tahoma,sans-serif;font-size:1.25rem} .payRow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;cursor:pointer} .payRow:focus-visible{outline:2px solid #FFDE17;outline-offset:4px;border-radius:8px} .payNm{flex:1;display:grid;min-width:0} .payNet{display:grid;justify-items:end;gap:2px} .payNet b{font-size:1.05rem} .payC.isPaid{opacity:.85}
+
+/* ===== زرار البصمة والكورة (تصميم 2026-12): شكل بس فوق زراير الحضور والانصراف ===== */
+.fpOn .pbtns{display:none!important}
+.scan{position:relative;width:min(64vw,236px);aspect-ratio:1;margin:10px auto 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scan[hidden],.fpHint[hidden]{display:none}
+.scan svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.scan .fp{position:absolute;inset:14%;border-radius:50%;background:var(--on);color:var(--on-ink);display:grid;place-items:center;box-shadow:0 12px 0 -4px rgba(0,0,0,.55),0 20px 40px -12px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s;overflow:hidden}
+.scan.out .fp{background:var(--surface2);color:var(--ink);box-shadow:inset 0 0 0 4px var(--on),0 12px 0 -4px rgba(0,0,0,.25)}
+.scan .fp svg{width:52%;height:52%}
+.scan.hold .fp{transform:scale(.95);box-shadow:0 5px 0 -4px rgba(0,0,0,.55)}
+.scan.busy{opacity:.55;pointer-events:none}
+.scan .beam{position:absolute;left:12%;right:12%;height:3px;border-radius:3px;background:currentColor;box-shadow:0 0 14px 4px currentColor;top:20%;opacity:0}
+.scan.hold .beam{opacity:.9;animation:fpBeam .9s ease-in-out infinite alternate}
+@keyframes fpBeam{to{top:78%}}
+.scan .pulse{position:absolute;inset:14%;border-radius:50%;border:3px solid var(--on);opacity:0;animation:fpPulse 2.4s ease-out infinite}
+@keyframes fpPulse{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.scan:focus-visible{outline:3px solid var(--on);outline-offset:4px;border-radius:50%}
+.fpHint{text-align:center;font-weight:600;min-height:24px;margin:2px 0 4px}
+.fpHint.warn{color:var(--warn)}
+.fpShade{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+.fpShade.on{opacity:1;pointer-events:auto}
+.fpSheet{position:fixed;left:50%;bottom:0;width:min(480px,100%);transform:translate(-50%,105%);background:var(--surface);color:var(--ink);border-radius:28px 28px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));z-index:81;transition:transform .4s cubic-bezier(.3,1.3,.5,1);text-align:center;max-height:88vh;overflow:auto}
+.fpSheet.on{transform:translate(-50%,0)}
+.fpSheet .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 8px}
+.fpSheet h3{font-family:"Readex Pro",Tahoma,sans-serif;font-size:2rem;font-weight:700;line-height:1.15;margin:0}
+.fpSheet .fmsg{color:var(--muted);margin:6px 0 16px;font-size:1.05rem}
+.fpSheet.k-on h3{color:var(--ok)}.fpSheet.k-late h3{color:var(--bad)}.fpSheet.k-early h3{color:#2563EB}
+.fpSheet .btn{min-width:140px}
+.mascot{width:150px;height:165px;overflow:visible;display:block;margin:4px auto 6px;color:var(--ink)}
+.mascot .body{transform-origin:100px 120px;transform-box:view-box}
+.mascot .eye{transform-box:fill-box;transform-origin:center;animation:fpBlink 4s infinite}
+.mascot .glasses{transform:translateY(-140px);opacity:0}
+.mascot .zzz,.mascot .sweat{opacity:0}
+.mascot .min{transform-origin:100px 120px;transform-box:view-box;animation:fpSpin 6s linear infinite}
+.mascot .footL{transform-box:fill-box;transform-origin:top}
+@keyframes fpBlink{0%,94%,100%{transform:scale(1,1)}96%{transform:scale(1,.1)}}
+@keyframes fpSpin{to{transform:rotate(360deg)}}
+.m-on .body{animation:fpHop .8s cubic-bezier(.3,1.6,.5,1) .3s 3}
+@keyframes fpHop{0%,100%{transform:translate(0,0) scale(1,1)}30%{transform:translate(0,-40px) scale(.92,1.1)}60%{transform:translate(0,0) scale(1.14,.86)}}
+.m-early .glasses{animation:fpShades .6s cubic-bezier(.3,1.5,.5,1) .4s forwards}
+.m-early .body{animation:fpTwirl 1s ease-in-out 1.1s 2}
+@keyframes fpShades{to{transform:translateY(0);opacity:1}}
+@keyframes fpTwirl{50%{transform:rotate(-14deg) scale(1.08)}}
+.m-late .footL{animation:fpTap .28s ease-in-out infinite alternate}
+.m-late .min{animation-duration:.5s}
+.m-late .sweat{animation:fpDrip 1.1s ease-in infinite}
+.m-late .body{animation:fpShake 2.4s ease-in-out}
+@keyframes fpTap{to{transform:rotate(-28deg)}}
+@keyframes fpDrip{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(0,26px)}}
+@keyframes fpShake{10%,30%,50%{transform:rotate(-6deg)}20%,40%{transform:rotate(6deg)}60%{transform:rotate(0)}}
+.m-out .eye{animation:none;transform:scale(1,.12)}
+.m-out .zzz{animation:fpZz 1.8s ease-out infinite}
+.m-out .body{animation:fpSway 2.6s ease-in-out infinite}
+@keyframes fpZz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(18px,-40px)}}
+@keyframes fpSway{50%{transform:rotate(5deg)}}
+.fpFx{position:fixed;inset:0;pointer-events:none;z-index:82;overflow:hidden}
+.fpFx .conf{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:fpFall var(--d) cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fpFall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+.fpFx .snail{position:absolute;top:40%;left:100%;animation:fpCrawl 6s linear forwards;display:flex;align-items:flex-end;gap:6px}
+.fpFx .snail .sign{background:#fff;color:#141414;border:2px solid #141414;border-radius:10px;padding:2px 10px;font-weight:700;white-space:nowrap;margin-bottom:46px}
+@keyframes fpCrawl{to{left:-380px}}
+@media(prefers-reduced-motion:reduce){.scan *,.mascot *,.fpFx *{animation:none!important}.m-early .glasses{transform:none;opacity:1}.fpFx{display:none}}

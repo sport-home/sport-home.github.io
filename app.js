@@ -930,3 +930,116 @@ function ppOverlay(){if(!ST||ST.sup||!ME||!PP.length)return;var t=Date.now(),n=P
     if(T&&T.out&&!T._ppo)return false;if(T&&T.in&&!T.out){T.out=p.hm;T._ppo=1}return true});
   if(PP.length!==n)ppSave()}
 var _r7=render;render=function(){ppOverlay();_r7()};
+/* ===== زرار البصمة والكورة (تصميم 2026-12) =====
+   شكل بس: الضغط المطوّل بيدوس على bIn أو bOut زي ما هما (الموقع والشيفت والإمضاء السريع والانصراف البدري زي ما هما).
+   الكورة والهزار بيطلعوا لما ST.today.in أو out يظهر بعد ضغطة الموظف بدقيقة ونص بالكتير */
+var FPJ={
+ "احمد":{nick:"عم سنجيد",king:1,on:["عم سنجيد جه في معاده! الجاموسة نفسها مش مصدّقة","في المعاد يا عم سنجيد؟ شكلك صحيت مع الفراخ النهارده"],early:["عم سنجيد صاحي قبل الديك! الغيط وحشك ولا إيه؟","بدري كده؟ إنت جاي تشتغل ولا تسقي الأرض؟"],late:["الجاموسة عطّلتك تاني يا عم سنجيد؟","الكارو كان زحمة النهارده ولا إيه؟","الساقية لفّت مرتين وانت لسه جاي يا عم سنجيد","كنت بتحلب البقرة ولا إيه اللي أخّرك؟"],out:["روّح يا عم سنجيد… الغيط مستنيك","يومك خلص، سلّملنا على البهايم"]},
+ "يوسف":{nick:"شنب",king:1,on:["شنب في المعاد؟! الجامعة قفلت ولا إيه؟","في المعاد يا شنب! الخرفان صحّتك بدري النهارده"],early:["شنب جه بدري! أكيد مافيش محاضرات النهارده","بدري كده يا شنب؟ الخرفان طردتك من البيت؟"],late:["الجامعة برضه يا شنب؟ ولا البيت جنب الخرفان؟","المحاضرة طوّلت يا شنب… ولا الخروف هو اللي كان بيشرح؟","شنب كان بيذاكر في الجامعة… اللي هي أوضة نومه","كنت بتساعد أبوك في الخرفان ولا إيه يا شنب؟"],out:["روّح يا شنب… وابقى سلّملنا على الجامعة","يومك خلص يا شنب، سلّم على الخرفان"]},
+ "عبدالله":{magic:13,onT:"إيه ده؟!",magicL:["13 دقيقة زي كل يوم… ولا دقيقة زيادة ولا ناقصة","الـ 13 دقيقة دول كانوا مع مين يا عبدالله؟","الساعة اتظبطت عليك يا روميو: 13 دقيقة كالعادة","كل يوم 13 دقيقة… دي مكالمة الصبح ولا إيه؟"],on:["جيت من غير الـ 13 دقيقة؟ مين اللي ماردّتش على التليفون النهارده؟","في المعاد بالظبط يا روميو؟ الحب خلص ولا إيه؟"],early:["بدري يا عبدالله؟ واخد الوردة معاك ولا جاي تشتغل؟","روميو جه بدري… الرسايل خلصت بدري النهارده"],late:["اتأخرت أكتر من الـ 13 دقيقة بتوعك… المكالمة طوّلت يا روميو؟","الـ 13 دقيقة بقوا أكتر يا عبدالله… فيه حاجة جديدة؟"],out:["روّح يا روميو… فيه حد مستنيك","يومك خلص يا عبدالله، روح اكتب جواب الغرام"]},
+ "اسلام محمد":{on:["إسلام ركن في المعاد بالظبط، زي العربية الأوتوماتيك","في المعاد! العربية متظبطة والسواق متظبط"],early:["إسلام داس بنزين وجه بدري","بدري كده؟ الطريق كان فاضي ولا ركّبت تيربو؟"],late:["العربية عطلت ولا إيه يا إسلام؟","الكاوتش نام في الطريق ولا الإشارة كانت حمرا؟","كنت بتغيّر زيت العربية ولا إيه يا إسلام؟"],out:["ركّن الشغل يا إسلام ودوّر العربية","يومك خلص، اطلع على الطريق وخلّي بالك من الرادار"]}
+};
+var FP={ask:0,prev:null,day:null,hold:false,t0:0,raf:0},FP_C=816.8,FP_HOLD=900;
+function fpEsc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fpMin(t){if(!t)return null;var p=String(t).split(":");return (+p[0])*60+(+p[1]||0)}
+function fpDur(m){m=Math.max(0,m);return Math.floor(m/60)+":"+("0"+(m%60)).slice(-2)}
+function fpLate(d){return d>=60?Math.floor(d/60)+" س و"+(d%60)+" د":d+" دقيقة"}
+function fpPick(a){return a&&a.length?a[Math.floor(Math.random()*a.length)]:null}
+function fpShift(code){var s=(ST&&ST.shifts||[]).filter(function(x){return x.code===code})[0];return s&&s.st!=null?s:null}
+function fpMode(){var b=$("pbtns");if(!b||b.hidden||!$("main")||$("main").hidden)return "";if(!$("bIn").hidden)return "in";if(!$("bOut").hidden)return "out";return ""}
+function fpSync(){
+  var sc=$("scan");if(!sc)return;
+  var m=fpMode(),T=ST&&ST.today;
+  sc.parentNode.classList.toggle("fpOn",!!m);sc.hidden=!m;$("fpHint").hidden=!m;
+  sc.classList.toggle("out",m==="out");sc.classList.toggle("busy",!!BUSY);
+  sc.setAttribute("aria-label",m==="in"?"امضي حضور":"امضي انصراف");
+  if(!FP.hold){
+    var h=$("fpHint");h.classList.remove("warn");h.textContent=BUSY?"لحظة…":m==="in"?"اضغط مطوّل على البصمة عشان تمضي حضور":"اضغط مطوّل على البصمة عشان تمضي انصراف";
+    var p=0,s=T&&fpShift(T.shift),a=T&&fpMin(T.in);
+    if(m==="out"&&s&&a!=null){var len=((s.en-s.st)+1440)%1440||1440,now=new Date(),nm=now.getHours()*60+now.getMinutes();p=Math.min(1,((nm-a+1440)%1440)/len)}
+    $("fpRing").style.stroke="var(--ok)";$("fpRing").style.strokeDashoffset=FP_C*(1-p);
+  }
+  fpWatch();
+}
+function fpWatch(){
+  var T=ST&&ST.today,k=ST&&ST.date,cur={i:T&&T.in||"",o:T&&T.out||""};
+  if(FP.prev&&FP.day===k&&FP.ask&&Date.now()-FP.ask<90000){
+    if(cur.i&&!FP.prev.i){FP.ask=0;var r=fpKind(T);fpPlay(r[0],r[1],T)}
+    else if(cur.o&&!FP.prev.o){FP.ask=0;fpPlay("out",0,T)}
+  }
+  FP.prev=cur;FP.day=k;
+}
+function fpKind(T){
+  var s=fpShift(T.shift),a=fpMin(T.in);if(!s||a==null)return ["on",0];
+  var d=a-s.st;if(d<-720)d+=1440;if(d>720)d-=1440;
+  return d<=-15?["early",d]:d>0?["late",d]:["on",d];
+}
+function fpStart(ev){
+  var m=fpMode();if(!m||BUSY)return;
+  if(ev)ev.preventDefault();
+  FP.hold=true;FP.t0=performance.now();
+  var sc=$("scan");sc.classList.add("hold");$("fpRing").style.stroke="var(--on)";
+  $("fpHint").classList.remove("warn");$("fpHint").textContent="بنقرا البصمة…";
+  var step=function(now){
+    if(!FP.hold)return;
+    var p=Math.min(1,(now-FP.t0)/FP_HOLD);$("fpRing").style.strokeDashoffset=FP_C*(1-p);
+    if(p>=1){FP.hold=false;sc.classList.remove("hold");fpGo(m);return}
+    FP.raf=requestAnimationFrame(step);
+  };
+  FP.raf=requestAnimationFrame(step);
+}
+function fpEnd(){
+  if(!FP.hold)return;
+  FP.hold=false;cancelAnimationFrame(FP.raf);$("scan").classList.remove("hold");fpSync();
+  $("fpHint").classList.add("warn");$("fpHint").textContent="دوس كتير شوية… لحد ما الدايرة تكمل";
+}
+function fpGo(m){
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}
+  FP.ask=Date.now();FP.prev={i:ST&&ST.today&&ST.today.in||"",o:ST&&ST.today&&ST.today.out||""};FP.day=ST&&ST.date;
+  $(m==="in"?"bIn":"bOut").click();
+}
+(function(){var sc=$("scan");if(!sc)return;
+  sc.addEventListener("pointerdown",fpStart);
+  ["pointerup","pointerleave","pointercancel"].forEach(function(t){sc.addEventListener(t,fpEnd)});
+  sc.addEventListener("contextmenu",function(e){e.preventDefault()});
+  sc.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&!e.repeat){e.preventDefault();var m=fpMode();if(m&&!BUSY)fpGo(m)}});
+  $("fpShade").addEventListener("click",fpClose);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")fpClose()});
+})();
+var FP_MOUTH={on:"M78 142 Q100 168 122 142",early:"M82 146 Q100 160 118 146",late:"M82 154 Q100 140 118 154",out:"M90 150 Q100 154 110 150"};
+function fpBall(){var P='<polygon points="0,-16 15.2,-4.9 9.4,12.9 -9.4,12.9 -15.2,-4.9" transform="rotate(A 100 120) translate(100 58)"/>',g="";[36,108,180,252,324].forEach(function(a){g+=P.replace("A",a)});
+  return '<svg class="mascot" viewBox="0 -20 200 240" aria-hidden="true"><g class="body">'
+  +'<g class="footL"><rect x="64" y="192" width="14" height="12" fill="currentColor"/><path d="M50 200 h32 a9 9 0 0 1 0 18 h-32 a9 9 0 0 1 0 -18Z" fill="#FFDE17" stroke="currentColor" stroke-width="4"/></g>'
+  +'<rect x="122" y="192" width="14" height="12" fill="currentColor"/><path d="M118 200 h32 a9 9 0 0 1 0 18 h-32 a9 9 0 0 1 0 -18Z" fill="#FFDE17" stroke="currentColor" stroke-width="4"/>'
+  +'<circle cx="100" cy="120" r="82" fill="#fff" stroke="currentColor" stroke-width="8"/><g class="min" fill="#141414">'+g+'</g>'
+  +'<path d="M26 92 Q100 44 174 92 L170 110 Q100 64 30 110Z" fill="#FFDE17" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'
+  +'<ellipse cx="66" cy="132" rx="10" ry="6" fill="#ED93B1" opacity=".7"/><ellipse cx="134" cy="132" rx="10" ry="6" fill="#ED93B1" opacity=".7"/>'
+  +'<ellipse class="eye" cx="78" cy="108" rx="8" ry="11" fill="#141414"/><ellipse class="eye" cx="122" cy="108" rx="8" ry="11" fill="#141414"/>'
+  +'<path class="mouth" d="M82 146 Q100 160 118 146" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>'
+  +'<g class="glasses"><rect x="58" y="96" width="36" height="24" rx="8" fill="#141414"/><rect x="106" y="96" width="36" height="24" rx="8" fill="#141414"/><rect x="92" y="102" width="16" height="5" fill="#141414"/><rect x="64" y="100" width="10" height="5" rx="2" fill="#fff" opacity=".7"/></g>'
+  +'<path class="sweat" d="M160 74 q8 14 0 20 q-8 -6 0 -20Z" fill="#378ADD"/><text class="zzz" x="150" y="40" font-family="Readex Pro,Tahoma" font-weight="700" font-size="28" fill="currentColor">Z z</text>'
+  +'</g></svg>'}
+function fpPlay(kind,diff,T){
+  var nm=ME&&ME.name||"",J=FPJ[nm]||{},first=J.nick||nm.split(" ")[0];
+  var t={on:"في المعاد!",early:"صاحي بدري!",late:"اتأخرت "+fpLate(diff),out:"يومك خلص"}[kind];
+  var worked=kind==="out"?((fpMin(T.out)-fpMin(T.in))+1440)%1440:0;
+  var msg={on:"برافو يا "+first+"، مظبوط زي الساعة",early:"جيت قبل المعاد بـ "+fpLate(Math.abs(diff))+"… الكورة نفسها انبهرت",late:"الحلزونة سبقتك النهارده… بكره نعوّضها",out:"اشتغلت "+fpDur(worked)+" ساعة. روّح ارتاح يا "+first}[kind];
+  if(kind==="on"&&J.king)t="معجزة!";
+  if(kind==="on"&&J.onT)t=J.onT;
+  var jk=fpPick(J[kind]);if(jk)msg=jk;
+  if(kind==="late"&&J.magic&&diff===J.magic&&J.magicL){t=J.magic+" دقيقة بالظبط!";msg=fpPick(J.magicL)}
+  var when=kind==="out"?T.out:T.in;
+  $("fpBody").innerHTML=fpBall()+'<h3 id="fpT">'+fpEsc(t)+'</h3><p class="fmsg">'+fpEsc(msg)+'</p>'+(when?'<p class="sub" style="margin:-10px 0 14px">✓ اتسجّل الساعة '+fpEsc(clock12(when))+'</p>':'')+'<button class="btn" type="button" id="fpOk">تمام</button>';
+  var sh=$("fpSheet");sh.className="fpSheet k-"+kind;
+  var m=sh.querySelector(".mascot");m.querySelector(".mouth").setAttribute("d",FP_MOUTH[kind]);
+  setTimeout(function(){m.classList.add("m-"+kind)},60);
+  requestAnimationFrame(function(){sh.classList.add("on");$("fpShade").classList.add("on")});
+  $("fpOk").onclick=fpClose;try{$("fpOk").focus({preventScroll:true})}catch(x){}
+  var fx=$("fpFx"),h="";
+  if(kind==="on"||kind==="early"){var cols=["#FFDE17","#141414","#15803D","#FFC400","#378ADD"];for(var i=0;i<70;i++)h+='<i class="conf" style="left:'+(Math.random()*100)+'%;background:'+cols[i%cols.length]+';--x:'+((Math.random()-.5)*300)+'px;--r:'+(Math.random()*900-450)+'deg;--d:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+(Math.random()*.3)+'s"></i>'}
+  if(kind==="late")h='<div class="snail"><svg width="110" height="70" viewBox="0 0 110 70"><path d="M8 62 Q4 40 30 44 L96 50 Q108 52 104 62 Z" fill="#ED93B1" stroke="#141414" stroke-width="4"/><circle cx="62" cy="34" r="26" fill="#FFDE17" stroke="#141414" stroke-width="4"/><path d="M62 34 m-12 0 a12 12 0 1 1 12 12 a7 7 0 1 1 -6 -8" fill="none" stroke="#141414" stroke-width="4"/><line x1="16" y1="46" x2="8" y2="22" stroke="#141414" stroke-width="4"/><line x1="24" y1="44" x2="22" y2="20" stroke="#141414" stroke-width="4"/><circle cx="8" cy="20" r="4" fill="#141414"/><circle cx="22" cy="18" r="4" fill="#141414"/></svg><span class="sign">أنا جاي برضه أهو…</span></div>';
+  fx.innerHTML=h;
+}
+function fpClose(){var sh=$("fpSheet");if(!sh||!sh.classList.contains("on"))return;sh.classList.remove("on");$("fpShade").classList.remove("on");setTimeout(function(){$("fpFx").innerHTML=""},500)}
+var _r8=render;render=function(){_r8();fpSync()};
+setInterval(function(){if(!FP.hold&&ST)fpSync()},30000);
